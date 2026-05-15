@@ -10,6 +10,9 @@
 # Backups created by install.sh
 .dotfiles-backup-*
 
+# oh-my-claudecode session state (per-session, not version-controlled)
+.omc/
+
 # Editor swap files
 *.swp
 *.swo
