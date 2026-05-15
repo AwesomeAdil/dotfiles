@@ -3,14 +3,28 @@
 Not in scope for the current state. Tackle in order; don't pull from here
 without user approval.
 
-## Stage 2 — System aesthetic
-- [ ] Sketchybar (minimal config first — clock, battery, wifi, active app)
-      Notes: prior install on old Mac caused slowness due to heavy preset
-      scripts. Use minimal config + verify CPU usage post-install.
+> 📝 **Session-handoff prompts** for the next three items live at
+> `docs/next-sessions/`. Open a fresh Claude session from `~/dotfiles`
+> (`dots && claude`), then paste the relevant prompt block.
 
-## Stage 3 — Window management
-- [ ] AeroSpace (tiling WM, modern, no SIP changes)
-      Notes: replaces Amethyst. Keybindings via TOML. Pairs with sketchybar.
+## Queued — next sessions
+
+### 1. Pokémon colorscripts (fun, low-stakes warmup)
+- [ ] Random Pokémon ASCII on shell startup
+      See: `docs/next-sessions/01-pokemon-colorscripts.md`
+      Source: https://gitlab.com/phoneybadger/pokemon-colorscripts
+
+### 2. Status bar — Spaceman vs sketchybar
+- [ ] Custom macOS menu bar (likely sketchybar)
+      See: `docs/next-sessions/02-status-bar.md`
+      Notes: prior sketchybar install on old Mac caused slowness due to heavy
+      preset scripts. This time use minimal + event-driven config.
+
+### 3. Window manager — AeroSpace vs yabai-with-animations
+- [ ] Replace Amethyst with a real tiling WM
+      See: `docs/next-sessions/03-window-manager.md`
+      Notes: yabai requires partial SIP disable for animations; AeroSpace
+      avoids that but has no animations. Decision pending.
 
 ## Stage 4 — Desktop / launcher
 - [ ] Pick a launcher app and stick with it (Raycast or speedoflight)
