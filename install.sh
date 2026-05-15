@@ -25,6 +25,7 @@ link "$DOTFILES/ghostty/config"         "$HOME/.config/ghostty/config"
 link "$DOTFILES/zsh/.zshrc"             "$HOME/.zshrc"
 link "$DOTFILES/starship/starship.toml" "$HOME/.config/starship.toml"
 link "$DOTFILES/git/.gitconfig"         "$HOME/.gitconfig"
+link "$DOTFILES/sketchybar"             "$HOME/.config/sketchybar"
 
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"

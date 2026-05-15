@@ -14,13 +14,7 @@ without user approval.
       See: `docs/next-sessions/01-pokemon-colorscripts.md`
       Source: https://gitlab.com/phoneybadger/pokemon-colorscripts
 
-### 2. Status bar — Spaceman vs sketchybar
-- [ ] Custom macOS menu bar (likely sketchybar)
-      See: `docs/next-sessions/02-status-bar.md`
-      Notes: prior sketchybar install on old Mac caused slowness due to heavy
-      preset scripts. This time use minimal + event-driven config.
-
-### 3. Window manager — AeroSpace vs yabai-with-animations
+### 2. Window manager — AeroSpace vs yabai-with-animations
 - [ ] Replace Amethyst with a real tiling WM
       See: `docs/next-sessions/03-window-manager.md`
       Notes: yabai requires partial SIP disable for animations; AeroSpace
@@ -38,6 +32,8 @@ without user approval.
 - [ ] `rotate-secret` skill — guide for rotating a leaked credential
 
 ## Ideas / maybe-someday
+- [ ] Spaceman as a fallback if sketchybar ever feels heavy
+      (https://github.com/ruittenb/Spaceman — space indicator only)
 - [ ] btop theming to match Catppuccin
 - [ ] iTerm2 uninstall (once Ghostty is proven reliable)
 - [ ] Python tooling consolidation (currently nothing installed; pick one

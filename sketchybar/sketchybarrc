@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+
+# Minimal, event-driven sketchybar config.
+# Catppuccin Mocha. No polling scripts.
+# Spec: ~/dotfiles/docs/superpowers/specs/2026-05-15-status-bar-design.md
+
+source "$CONFIG_DIR/colors.sh"
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+FONT="JetBrainsMono Nerd Font"
+
+# ---- bar ---------------------------------------------------------------------
+sketchybar --bar \
+  position=top \
+  height=30 \
+  blur_radius=20 \
+  color=$BAR_COLOR \
+  padding_left=8 \
+  padding_right=8 \
+  margin=0 \
+  y_offset=0 \
+  topmost=off \
+  sticky=on
+
+# ---- defaults ----------------------------------------------------------------
+sketchybar --default \
+  updates=when_shown \
+  icon.font="$FONT:Bold:13.0" \
+  icon.color=$ICON_COLOR \
+  icon.padding_left=6 \
+  icon.padding_right=4 \
+  label.font="$FONT:Semibold:13.0" \
+  label.color=$LABEL_COLOR \
+  label.padding_left=4 \
+  label.padding_right=6 \
+  background.color=$ITEM_BG_COLOR \
+  background.corner_radius=6 \
+  background.height=22 \
+  background.drawing=off
+
+# ---- spaces (left) -----------------------------------------------------------
+SPACE_ICONS=("1" "2" "3" "4")
+for i in "${!SPACE_ICONS[@]}"; do
+  sid=$((i + 1))
+  sketchybar --add space space.$sid left \
+             --set space.$sid \
+                   associated_space=$sid \
+                   icon="${SPACE_ICONS[i]}" \
+                   icon.padding_left=8 \
+                   icon.padding_right=8 \
+                   label.drawing=off \
+                   background.drawing=on \
+                   background.color=$INACTIVE_SPACE_BG \
+                   icon.color=$INACTIVE_SPACE_FG \
+                   click_script="yabai -m space --focus $sid 2>/dev/null || true" \
+                   script="$PLUGIN_DIR/space.sh"
+done
+
+# Re-render on display change (multi-monitor plug/unplug).
+sketchybar --add event display_change \
+           --add item space_separator left \
+           --set space_separator icon="" label.drawing=off background.drawing=off \
+                                 width=8
+
+# ---- front app (left) --------------------------------------------------------
+sketchybar --add item front_app left \
+           --set front_app \
+                 script="$PLUGIN_DIR/front_app.sh" \
+                 icon.drawing=off \
+                 label.padding_left=8 \
+                 label.padding_right=8 \
+           --subscribe front_app front_app_switched
+
+# ---- clock (right) -----------------------------------------------------------
+sketchybar --add item clock right \
+           --set clock \
+                 update_freq=60 \
+                 script="$PLUGIN_DIR/clock.sh" \
+                 icon.drawing=off \
+                 label.padding_left=8 \
+                 label.padding_right=8
+
+# ---- battery (right) ---------------------------------------------------------
+sketchybar --add item battery right \
+           --set battery \
+                 script="$PLUGIN_DIR/battery.sh" \
+                 icon.padding_left=8 \
+                 label.padding_right=8 \
+           --subscribe battery power_source_change system_woke
+
+# ---- finalize ----------------------------------------------------------------
+sketchybar --update
+
+echo "sketchybar minimal config loaded"
