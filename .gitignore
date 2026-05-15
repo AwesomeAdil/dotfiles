@@ -1,0 +1,16 @@
+# Secrets — never commit
+**/secrets.zsh
+*.env
+.env.local
+
+# macOS
+.DS_Store
+._*
+
+# Backups created by install.sh
+.dotfiles-backup-*
+
+# Editor swap files
+*.swp
+*.swo
+*~
