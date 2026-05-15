@@ -1,0 +1,21 @@
+theme = "Catppuccin Mocha"
+
+font-family = "JetBrainsMono Nerd Font"
+font-size = 14
+
+background-opacity = 0.75
+background-blur-radius = 30
+
+macos-titlebar-style = tabs
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true
+
+cursor-style = block
+cursor-style-blink = false
+
+shell-integration = zsh
+shell-integration-features = cursor,sudo,title,no-cursor
+
+macos-option-as-alt = true
+window-inherit-working-directory = true
