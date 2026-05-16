@@ -3,6 +3,46 @@
 A single-page reference. New here? Skim once and use the table-of-contents
 mentally. Pin this file in your editor.
 
+## Window manager (AeroSpace)
+Modifier convention: `alt` = focus/layout, `alt+shift` = move/destructive.
+Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
+
+| Action | Shortcut |
+|---|---|
+| Focus window left/down/up/right | ⌥H / ⌥J / ⌥K / ⌥L |
+| Move/swap window | ⌥⇧ + H/J/K/L |
+| Focus workspace N | ⌥1 … ⌥9 |
+| Move window to workspace N | ⌥⇧1 … ⌥⇧9 |
+| Previous workspace | ⌥` (backtick) |
+| Fullscreen | ⌥F |
+| Toggle split orientation | ⌥E |
+| Tiles ↔ accordion | ⌥A |
+| Toggle floating | ⌥⇧Space |
+| Close window | ⌥⇧Q |
+| Balance window sizes | ⌥0 |
+| Flatten workspace tree | ⌥⇧R |
+| Resize mode (enter) | ⌥R → H/J/K/L → ⏎ to exit |
+| Join with neighbor | ⌥⌃ + H/J/K/L |
+| Reload AeroSpace config | ⌥⇧C |
+
+**Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
+side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
+stacked sub-container. ⌥⇧R if it ever goes weird.
+
+## When Claude Code's TUI looks corrupted (after a window resize)
+Caused by SIGWINCH (terminal size change) mid-render. Try in order:
+
+| Try | What it does |
+|---|---|
+| Type one char + ⌫ | tickles the TUI into re-rendering its current state |
+| ⌃L | clears screen; TUI redraws from scratch |
+| ⌘K (Ghostty) | clears scrollback; TUI redraws |
+| Drag the window edge one pixel | sends a fresh SIGWINCH; usually fixes stuck redraws |
+| `reset` (in a fresh prompt) | nuclear option — full terminal reset, may need to relaunch claude |
+
+(AeroSpace makes this rarer in practice: you stop free-dragging windows.
+Workspace switches send one clean resize event that TUIs handle fine.)
+
 ## Ghostty (window/tabs/splits)
 | Action | Shortcut |
 |---|---|

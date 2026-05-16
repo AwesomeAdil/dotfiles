@@ -18,6 +18,7 @@ alias ...='cd ../..'
 # Convenience
 alias reload='source ~/.zshrc'
 alias dots='cd ~/dotfiles'
+alias wmkeys='cat ~/dotfiles/docs/keymap.md'
 
 # Kitten icat (kitty image viewer — still useful even off kitty)
 alias icat='kitten icat'
