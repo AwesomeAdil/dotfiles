@@ -1,0 +1,14 @@
+#!/bin/bash
+# JankyBorders — paints a colored border around the focused window.
+# Pairs with AeroSpace (no native focus indicator) for visible focus state.
+# Catppuccin Mocha palette: https://github.com/catppuccin/catppuccin
+
+options=(
+    style=round
+    width=4.0
+    hidpi=on
+    active_color=0xffcba6f7    # Catppuccin Mocha Mauve — focused window
+    inactive_color=0x00000000  # fully transparent — unfocused windows invisible
+)
+
+borders "${options[@]}"
