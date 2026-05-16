@@ -39,7 +39,7 @@ inner.horizontal = 8
 inner.vertical   = 8
 outer.left       = 8
 outer.bottom     = 8
-outer.top        = 8
+outer.top        = 38   # 30 sketchybar height + 8 gap
 outer.right      = 8
 
 # Main binding mode — every binding here is in docs/keymap.md.
@@ -85,7 +85,19 @@ alt-backtick = 'workspace-back-and-forth'
 # Layout
 alt-f           = 'fullscreen'
 alt-e           = 'layout tiles horizontal vertical'
+alt-a           = 'layout tiles accordion'
+alt-0           = 'balance-sizes'
+alt-shift-r     = 'flatten-workspace-tree'
 alt-shift-space = 'layout floating tiling'
+
+# Join-with: group focused window with neighbor into a sub-container.
+# Used to build nested layouts (e.g. big-left + stacked-right):
+#   open 3 windows side-by-side, focus the right one, alt-ctrl-h to join
+#   it with the middle into a vertical sub-container on the right half.
+alt-ctrl-h = 'join-with left'
+alt-ctrl-j = 'join-with down'
+alt-ctrl-k = 'join-with up'
+alt-ctrl-l = 'join-with right'
 
 # Close focused window
 alt-shift-q = 'close'

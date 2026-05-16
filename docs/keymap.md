@@ -15,6 +15,10 @@ destructive actions.
 | Focus previous workspace | `alt + grave` | (`` ` `` key) |
 | Toggle fullscreen | `alt + f` | |
 | Toggle split orientation | `alt + e` | i3 convention |
+| Toggle tiles ↔ accordion | `alt + a` | accordion = stacked, one visible (cmd-tab style) |
+| Join focused window with neighbor (l/d/u/r) | `alt + ctrl + h/j/k/l` | builds nested layouts (big-left + stacked-right) |
+| Balance window sizes | `alt + 0` | reset all siblings to equal size |
+| Flatten workspace tree | `alt + shift + r` | unnest containers if layout goes weird |
 | Toggle floating | `alt + shift + space` | |
 | Close focused window | `alt + shift + q` | |
 | Enter resize mode | `alt + r` | `h/j/k/l` resize, `esc/enter` exit |
