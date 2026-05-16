@@ -18,6 +18,19 @@ brew install --cask ghostty
 brew install --cask font-jetbrains-mono-nerd-font
 brew install starship
 
+# Fun: random Pokémon ASCII on shell startup (used by zsh/welcome.zsh)
+# Upstream is GitLab-only; brew tap was unavailable. User-local install.
+POKE_DIR="$HOME/.local/share/pokemon-colorscripts"
+POKE_BIN="$HOME/.local/bin/pokemon-colorscripts"
+if [ -d "$POKE_DIR/.git" ]; then
+  git -C "$POKE_DIR" pull --quiet
+else
+  mkdir -p "$(dirname "$POKE_DIR")"
+  git clone --depth 1 https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$POKE_DIR"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$POKE_DIR/pokemon-colorscripts.py" "$POKE_BIN"
+
 echo ""
 echo "✓ bootstrap done"
 echo "  Next: edit dotfiles, then run ./install.sh"
