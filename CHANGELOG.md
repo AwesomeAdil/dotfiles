@@ -3,6 +3,15 @@
 Tag previous looks you liked with `git tag look/<name>`. Revert with
 `git checkout look/<name> -- .` then `./install.sh`.
 
+## 2026-05-15 — Pokémon colorscripts on shell startup
+- New `zsh/welcome.zsh` module — random Pokémon ASCII on every interactive shell
+- Installed via user-local git clone of `phoneybadger/pokemon-colorscripts` (GitLab); symlinked into `~/.local/bin/`. `bootstrap.sh` automates the clone+symlink. (No brew tap was available at implementation time.)
+- Knobs: small sprite (`--no-title`), all generations, ~1-in-64 shiny rate
+- Skipped for non-interactive shells, non-tty subshells, and when the binary is missing
+- Startup cost: marginal cost of `pokemon-colorscripts` is mean 33ms / max 70ms (10 runs). Well inside the 100ms p50 / 150ms p95 budget.
+- Tweak in `zsh/welcome.zsh`; disable by commenting the source line in `~/.zshrc`; upgrade with `git -C ~/.local/share/pokemon-colorscripts pull`
+- Spec: `docs/superpowers/specs/2026-05-15-pokemon-colorscripts-design.md` · Plan: `docs/superpowers/plans/2026-05-15-pokemon-colorscripts.md`
+
 ## 2026-05-15 — Sketchybar + AeroSpace integration  (tag: `look/sketchybar-aerospace`)
 Minimal sketchybar driven by AeroSpace workspace events, with per-space app-icon strips.
 - 9 numbered workspaces, focused workspace highlighted in Catppuccin Mocha mauve

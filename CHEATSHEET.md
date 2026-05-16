@@ -99,6 +99,7 @@ Workspace switches send one clean resize event that TUIs handle fine.)
 | Create + cd into dir | `mkcd <name>` |
 | Switch Claude profile | `claude` (personal) / `claude-work` |
 | Tag current look | (use the `tag-look` skill in Claude) |
+| Tweak random Pokémon banner | edit `zsh/welcome.zsh` |
 | Revert to a tagged look | `git checkout look/<name> -- . && ./install.sh` |
 
 ## Learning corner

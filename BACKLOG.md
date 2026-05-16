@@ -9,9 +9,11 @@ without user approval.
 
 ## Queued — next sessions
 
-### 1. Pokémon colorscripts (fun, low-stakes warmup)
-- [ ] Random Pokémon ASCII on shell startup
-      See: `docs/next-sessions/01-pokemon-colorscripts.md`
+### 1. Pokémon colorscripts (fun, low-stakes warmup) ✓ done 2026-05-15
+- [x] Random Pokémon ASCII on shell startup
+      Shipped — see `zsh/welcome.zsh` and CHANGELOG.
+      Spec: `docs/superpowers/specs/2026-05-15-pokemon-colorscripts-design.md`
+      Plan: `docs/superpowers/plans/2026-05-15-pokemon-colorscripts.md`
       Source: https://gitlab.com/phoneybadger/pokemon-colorscripts
 
 ### 2. Window manager — AeroSpace installed, yabai gated on trial
