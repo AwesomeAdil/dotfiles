@@ -26,6 +26,7 @@ link "$DOTFILES/zsh/.zshrc"             "$HOME/.zshrc"
 link "$DOTFILES/starship/starship.toml" "$HOME/.config/starship.toml"
 link "$DOTFILES/git/.gitconfig"         "$HOME/.gitconfig"
 link "$DOTFILES/sketchybar"             "$HOME/.config/sketchybar"
+link "$DOTFILES/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml"
 
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"
