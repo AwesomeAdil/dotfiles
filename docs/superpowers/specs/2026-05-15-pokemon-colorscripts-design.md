@@ -100,7 +100,7 @@ else
   git clone --depth 1 https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$POKE_DIR"
 fi
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$POKE_DIR/pokemon-colorscripts" "$POKE_BIN"
+ln -sfn "$POKE_DIR/pokemon-colorscripts.py" "$POKE_BIN"
 ```
 
 ## Verification plan
