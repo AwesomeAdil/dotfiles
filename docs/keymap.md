@@ -1,0 +1,34 @@
+# Window manager keymap
+
+Source-of-truth for the WM keymap. Both AeroSpace's TOML and (if we ever
+migrate) skhd's `.skhdrc` are hand-derived from this table.
+
+**Modifier convention:** `alt` for focus/layout, `alt+shift` for move and
+destructive actions.
+
+| Action | Binding | Notes |
+|---|---|---|
+| Focus window left/down/up/right | `alt + h/j/k/l` | vim directions |
+| Move/swap window left/down/up/right | `alt + shift + h/j/k/l` | "stronger" = add shift |
+| Focus workspace 1..9 | `alt + 1..9` | |
+| Move focused window to workspace 1..9 | `alt + shift + 1..9` | |
+| Focus previous workspace | `alt + grave` | (`` ` `` key) |
+| Toggle fullscreen | `alt + f` | |
+| Toggle split orientation | `alt + e` | i3 convention |
+| Toggle floating | `alt + shift + space` | |
+| Close focused window | `alt + shift + q` | |
+| Enter resize mode | `alt + r` | `h/j/k/l` resize, `esc/enter` exit |
+| Reload WM config | `alt + shift + c` | i3 convention |
+
+## Conflicts deliberately avoided
+
+- `cmd+*` — heavy macOS / app overlap
+- `alt+tab` — macOS app switcher
+- `alt+space` solo — common Spotlight rebind target
+- `ctrl+arrows` — Mission Control / Spaces
+
+## Forward-compat note
+
+Every binding above is expressible identically in AeroSpace TOML and skhd
+`.skhdrc`. A future migration to yabai+skhd is a config-grammar rewrite, not
+a re-learn of muscle memory.
