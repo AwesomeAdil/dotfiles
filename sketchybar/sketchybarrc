@@ -13,14 +13,15 @@ FONT="JetBrainsMono Nerd Font"
 sketchybar --bar \
   position=top \
   height=30 \
-  blur_radius=20 \
-  color=$BAR_COLOR \
+  blur_radius=30 \
+  color=0xcc1e1e2e \
   padding_left=8 \
   padding_right=8 \
   margin=0 \
   y_offset=0 \
-  topmost=off \
-  sticky=on
+  topmost=window \
+  sticky=on \
+  show_in_fullscreen=on
 
 # ---- defaults ----------------------------------------------------------------
 sketchybar --default \
@@ -34,41 +35,58 @@ sketchybar --default \
   label.padding_left=4 \
   label.padding_right=6 \
   background.color=$ITEM_BG_COLOR \
-  background.corner_radius=6 \
+  background.corner_radius=10 \
   background.height=22 \
   background.drawing=off
 
 # ---- spaces (left) -----------------------------------------------------------
-SPACE_ICONS=("1" "2" "3" "4")
-for i in "${!SPACE_ICONS[@]}"; do
-  sid=$((i + 1))
-  sketchybar --add space space.$sid left \
+# AeroSpace-driven: 9 persistent workspaces, painted with glyph icons of the
+# apps running in each. Single dummy item subscribes to the workspace and
+# front-app events; its script does one pass over all 9 spaces.
+sketchybar --add event aerospace_workspace_change
+sketchybar --add event display_change
+
+for sid in 1 2 3 4 5 6 7 8 9; do
+  sketchybar --add item space.$sid left \
              --set space.$sid \
-                   associated_space=$sid \
-                   icon="${SPACE_ICONS[i]}" \
-                   icon.padding_left=8 \
-                   icon.padding_right=8 \
-                   label.drawing=off \
+                   icon=$sid \
+                   icon.padding_left=10 \
+                   icon.padding_right=6 \
+                   label.font="sketchybar-app-font:Regular:14.0" \
+                   label.padding_left=0 \
+                   label.padding_right=10 \
+                   label.y_offset=-1 \
                    background.drawing=on \
+                   background.corner_radius=10 \
+                   background.height=22 \
                    background.color=$INACTIVE_SPACE_BG \
                    icon.color=$INACTIVE_SPACE_FG \
-                   click_script="yabai -m space --focus $sid 2>/dev/null || true" \
-                   script="$PLUGIN_DIR/space.sh"
+                   click_script="aerospace workspace $sid"
 done
 
-# Re-render on display change (multi-monitor plug/unplug).
-sketchybar --add event display_change \
-           --add item space_separator left \
-           --set space_separator icon="" label.drawing=off background.drawing=off \
-                                 width=8
+# Single dummy item drives the spaces refresh on workspace switch / app focus.
+# Visible-but-zero-width so sketchybar always runs its script on event.
+sketchybar --add item spaces_dummy left \
+           --set spaces_dummy \
+                 width=0 \
+                 updates=on \
+                 background.drawing=off \
+                 icon.drawing=off \
+                 label.drawing=off \
+                 script="$PLUGIN_DIR/spaces.sh" \
+           --subscribe spaces_dummy aerospace_workspace_change front_app_switched
 
 # ---- front app (left) --------------------------------------------------------
 sketchybar --add item front_app left \
            --set front_app \
                  script="$PLUGIN_DIR/front_app.sh" \
-                 icon.drawing=off \
-                 label.padding_left=8 \
-                 label.padding_right=8 \
+                 icon.font="sketchybar-app-font:Regular:16.0" \
+                 icon.padding_left=10 \
+                 icon.padding_right=4 \
+                 label.padding_left=4 \
+                 label.padding_right=10 \
+                 background.drawing=on \
+                 background.color=$SURFACE0 \
            --subscribe front_app front_app_switched
 
 # ---- clock (right) -----------------------------------------------------------
