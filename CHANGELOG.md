@@ -3,6 +3,21 @@
 Tag previous looks you liked with `git tag look/<name>`. Revert with
 `git checkout look/<name> -- .` then `./install.sh`.
 
+## 2026-05-15 — Sketchybar + AeroSpace integration  (tag: `look/sketchybar-aerospace`)
+Minimal sketchybar driven by AeroSpace workspace events, with per-space app-icon strips.
+- 9 numbered workspaces, focused workspace highlighted in Catppuccin Mocha mauve
+- Per-workspace app-icon strips via `sketchybar-app-font` (kvndrsslr v2.0.40)
+- Front-app pill renders the active app's glyph via `icon_map.sh`
+- Bar styling: top, height 30, `blur_radius=30`, base @ 80% opacity, 10px corner-radius pills
+- Event-driven: `aerospace_workspace_change` (from AeroSpace `exec-on-workspace-change`)
+  + `front_app_switched` (built-in) + `power_source_change` + 60s clock scheduler. Zero polling.
+- `ctrl-left`/`ctrl-right` cycle workspaces (replaces native Mission Control shortcut)
+- `show_in_fullscreen=on` so the bar stays visible in fullscreen apps
+- AeroSpace `outer.top=38` reserves vertical space for sketchybar
+- Ghostty `macos-titlebar-style = hidden` for chrome-free terminal windows
+- Requires: System Settings → Control Center → Menu Bar Only → Auto-hide = **Always**
+  (macOS Tahoe 26.3 broke the `_HIHideMenuBar` defaults key — only the GUI toggle works)
+
 ## 2026-05-15 — AeroSpace replaces Amethyst (trial start)  (tag: `look/aerospace-trial-start`)
 - AeroSpace 0.20.3-Beta installed via Homebrew cask `nikitabobko/tap/aerospace`
 - Config: `aerospace/aerospace.toml`, symlinked by `install.sh`
