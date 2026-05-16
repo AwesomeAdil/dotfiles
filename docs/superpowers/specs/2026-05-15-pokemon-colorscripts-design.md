@@ -1,8 +1,24 @@
 # Pokémon colorscripts on shell startup — design
 
 **Date:** 2026-05-15
-**Status:** approved, ready for implementation plan
+**Status:** approved (amended mid-implementation, see Amendment below)
 **Source request:** `docs/next-sessions/01-pokemon-colorscripts.md` (BACKLOG item #1)
+
+## Amendment — 2026-05-15
+
+The originally-approved install method was `brew tap acxz/pokemon-colorscripts`. At
+implementation time the tap returned 404 — the upstream repo had been deleted. No
+working brew formula (in homebrew-core or elsewhere) for pokemon-colorscripts was
+found at the time of implementation. Switched to a user-local git clone of the
+upstream `phoneybadger/pokemon-colorscripts` GitLab repo, with a symlink into
+`~/.local/bin/` (which is already on `$PATH` via `zsh/path.zsh` line 8).
+
+Tradeoffs: upgrades are now manual (`git -C ~/.local/share/pokemon-colorscripts pull`)
+instead of `brew upgrade`. No sudo required either way. The feature itself is
+identical — same binary, same Pokémon set, same flags. `bootstrap.sh` gains a small
+clone+symlink+chmod block instead of two `brew` lines.
+
+The decisions table and "Files touched" entry below have been updated in place.
 
 ## Goal
 
@@ -13,7 +29,7 @@ Pure delight; must not make shell startup feel laggy.
 
 | Dimension | Choice | Notes |
 |---|---|---|
-| Install | `brew tap acxz/pokemon-colorscripts && brew install pokemon-colorscripts` | Third-party tap (fork of upstream). No sudo, easy upgrade. Upstream `phoneybadger/pokemon-colorscripts` is not in homebrew-core. |
+| Install | Git clone `https://gitlab.com/phoneybadger/pokemon-colorscripts.git` to `~/.local/share/pokemon-colorscripts`, then symlink `pokemon-colorscripts` into `~/.local/bin/` | No sudo. `~/.local/bin` is already on PATH via `zsh/path.zsh:8`. Amended from the original brew-tap plan after the tap 404'd at install time. |
 | Wiring | New `zsh/welcome.zsh` module, sourced from `.zshrc` between `functions.zsh` and `prompt.zsh` | Clean separation from prompt config. Room to grow if other welcome-banner ideas land later. |
 | Frequency | Every interactive shell | Maximum delight; budget-permitting. |
 | Sprite size | Small (`--no-title`, no `--big`) | Fits comfortably in tmux/splits; faster to render. |
@@ -29,7 +45,7 @@ Pure delight; must not make shell startup feel laggy.
 
 ### Modified
 - `zsh/.zshrc` — add one `source` line for `welcome.zsh` (after `functions.zsh`, before `prompt.zsh`).
-- `bootstrap.sh` — add `brew tap acxz/pokemon-colorscripts` and `brew install pokemon-colorscripts` to the brew section. Idempotent.
+- `bootstrap.sh` — add an idempotent git clone + symlink block after the brew section. Clones to `~/.local/share/pokemon-colorscripts` and symlinks into `~/.local/bin/`. Re-running runs `git pull` if the clone exists, no-op if the symlink is already in place.
 - `CHANGELOG.md` — new dated entry recording the brew tap, the module, and the knob values.
 - `CHEATSHEET.md` — one row under the "This repo" table pointing at `zsh/welcome.zsh`.
 - `BACKLOG.md` — check off item #1 ("Pokémon colorscripts").
@@ -70,11 +86,21 @@ Guard rationale:
 
 ### `bootstrap.sh` additions
 
-Two new lines in the brew section:
+A new block after the brew section. Idempotent — re-running runs `git pull` if the
+clone exists, no-op if the symlink is already in place:
 
 ```bash
-brew tap acxz/pokemon-colorscripts
-brew install pokemon-colorscripts
+# Fun: random Pokémon ASCII on shell startup (used by zsh/welcome.zsh)
+POKE_DIR="$HOME/.local/share/pokemon-colorscripts"
+POKE_BIN="$HOME/.local/bin/pokemon-colorscripts"
+if [ -d "$POKE_DIR/.git" ]; then
+  git -C "$POKE_DIR" pull --quiet
+else
+  mkdir -p "$(dirname "$POKE_DIR")"
+  git clone --depth 1 https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$POKE_DIR"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$POKE_DIR/pokemon-colorscripts" "$POKE_BIN"
 ```
 
 ## Verification plan
@@ -139,6 +165,6 @@ than letting the skill add a duplicate.** Note this to the user when invoking
 | Risk | Mitigation |
 |---|---|
 | Startup latency exceeds budget | Pre/post measurement, fall back to 1-in-5 gate. |
-| Third-party brew tap goes stale / disappears | Binary keeps working until next brew upgrade; `command -v` guard prevents a missing binary from breaking shells. Re-evaluate install method if the tap is unmaintained. |
+| Upstream GitLab repo disappears | Already-cloned copy keeps working indefinitely; `command -v` guard prevents a missing binary from breaking shells. Re-evaluate if upstream goes silent for a long stretch. |
 | Sprite output corrupts prompts in unusual terminals | Module is a single file; comment one line in `.zshrc` to disable instantly. |
 | Shiny logic surprises the user (e.g. too rare / too common) | Single tunable: `RANDOM < N`. Change `N` and reload. |
