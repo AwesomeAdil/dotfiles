@@ -14,11 +14,20 @@ without user approval.
       See: `docs/next-sessions/01-pokemon-colorscripts.md`
       Source: https://gitlab.com/phoneybadger/pokemon-colorscripts
 
-### 2. Window manager — AeroSpace vs yabai-with-animations
-- [ ] Replace Amethyst with a real tiling WM
-      See: `docs/next-sessions/03-window-manager.md`
-      Notes: yabai requires partial SIP disable for animations; AeroSpace
-      avoids that but has no animations. Decision pending.
+### 2. Window manager — AeroSpace installed, yabai gated on trial
+- [x] Install AeroSpace as Amethyst replacement
+      (tag: `look/aerospace-trial-start`)
+- [x] JankyBorders for focus indicator (Catppuccin Mocha mauve)
+- [ ] 2-week trial: do I miss animations enough to take the SIP step?
+      Trial-start date: 2026-05-15. Review on or after 2026-05-29.
+      Day-0 signal: positive — "much less buggy than amethyst, i don't
+      think i will need yabai." Still complete the trial; revisit on date.
+      Spec: `docs/superpowers/specs/2026-05-15-window-manager-design.md`
+      Plan: `docs/superpowers/plans/2026-05-15-window-manager.md`
+- [ ] If yes → open yabai-with-animations spec (separate session)
+- [ ] If no → uninstall Amethyst (drag `/Applications/Amethyst.app` to
+      Trash — it was installed manually, not via Homebrew cask),
+      tag `look/aerospace-only`, close this thread
 
 ## Stage 4 — Desktop / launcher
 - [ ] Pick a launcher app and stick with it (Raycast or speedoflight)

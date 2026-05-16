@@ -3,6 +3,27 @@
 Tag previous looks you liked with `git tag look/<name>`. Revert with
 `git checkout look/<name> -- .` then `./install.sh`.
 
+## 2026-05-15 — AeroSpace replaces Amethyst (trial start)  (tag: `look/aerospace-trial-start`)
+- AeroSpace 0.20.3-Beta installed via Homebrew cask `nikitabobko/tap/aerospace`
+- Config: `aerospace/aerospace.toml`, symlinked by `install.sh`
+- Keymap source-of-truth: `docs/keymap.md` (alt-based, i3-style,
+  forward-compat with yabai+skhd)
+- 9 numbered workspaces (letter-workspaces dropped on purpose)
+- 8px gaps; 38px top gap to clear sketchybar
+- `exec-on-workspace-change` hooked into sketchybar's
+  `aerospace_workspace_change` trigger
+- Layout extensions added during smoke-test (not in original spec):
+  alt+a (tiles↔accordion), alt+0 (balance), alt+shift+r (flatten),
+  alt+ctrl+h/j/k/l (join-with)
+- **JankyBorders** (FelixKratz/formulae/borders) installed for the
+  focus indicator AeroSpace deliberately lacks — Catppuccin Mocha
+  mauve, 4px round, transparent inactive
+- Amethyst stays installed but Login Item disabled — safety fallback
+  for the 2-week trial
+- No SIP changes
+- 2-week trial gate: decide on yabai-with-animations migration on or
+  after 2026-05-29
+
 ## 2026-05-15 — Minimal sketchybar
 - Custom macOS status bar replacing the native menu bar
 - 4 items, all event-driven (no polling): Spaces · Active app · Battery · Clock
