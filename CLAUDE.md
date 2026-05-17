@@ -7,7 +7,7 @@ treat it as the source of truth for terminal personalization.
 - Data analyst (dbt + Snowflake) at ATDS
 - Neovim user (kickstart-based fork)
 - Wants aesthetic + modern, with safety
-- Preferences: Catppuccin Mocha, JetBrains Mono Nerd Font, transparent terminal
+- Preferences: Catppuccin Macchiato, JetBrains Mono Nerd Font, transparent terminal
 
 ## Layout
 - `ghostty/config`           → symlinked to `~/.config/ghostty/config`
