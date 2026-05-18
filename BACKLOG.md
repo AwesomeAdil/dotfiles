@@ -36,6 +36,13 @@ without user approval.
       User has tried before and not stuck with one. Pair with a "make it
       load on login" reminder so it stays in habit.
 
+## Stage 5 — Audio visualizer ✓ done 2026-05-17
+- [x] cava + BlackHole 2ch installed via `bootstrap.sh`
+- [x] `cava/config` (Macchiato purple-heavy palette) symlinked by `install.sh`
+- [ ] One-time GUI: create Multi-Output Device in Audio MIDI Setup, set as
+      system output. Walkthrough in CHANGELOG "cava + BlackHole" entry.
+- [ ] (Optional) tag `look/cava` once the visualizer is dialed in
+
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
 - [ ] `add-zsh-plugin` skill — add a plugin to plugins.zsh safely

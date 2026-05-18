@@ -1,0 +1,55 @@
+# cava — Console-based Audio Visualizer
+# Reads from BlackHole 2ch (virtual audio loopback) so it can visualize
+# system audio (e.g. Apple Music) on macOS.
+#
+# One-time setup: Audio MIDI Setup → create a Multi-Output Device
+# (MacBook Pro Speakers + BlackHole 2ch) and set it as system output.
+# See CHANGELOG entry "cava + BlackHole" for the full walkthrough.
+
+[general]
+framerate = 60
+# bars = 0 → auto-fit to terminal width
+bars = 0
+# autosens scales gain to fill bars; raise sensitivity if music is quiet
+autosens = 1
+sensitivity = 100
+
+[input]
+# Homebrew cava is built without the macOS audio_unit backend, so we use
+# portaudio instead. portaudio reads the system *input* device, so set
+# System Settings → Sound → Input → "BlackHole 2ch" alongside the
+# Multi-Output Device on the output side.
+method = portaudio
+source = auto
+
+[output]
+method = ncurses
+channels = stereo
+mono_option = average
+# bar character — "bar" (default block) or "█▇▆▅▄▃▂▁" style
+bar_width = 2
+bar_spacing = 1
+
+[smoothing]
+# noise_reduction: 0-1, higher = smoother (more inertia, less twitchy)
+noise_reduction = 0.90
+# integral: 0-100, how much previous frames are blended in. Higher = smoother
+integral = 90
+# monstercat: 0-1, smooths neighboring bars together (classic visualizer look)
+monstercat = 1.0
+# gravity: how fast bars fall after a peak. Lower = slower fall = calmer
+gravity = 60
+
+# Catppuccin Macchiato purple-heavy gradient (blue base → lavender → mauve → pink)
+# Mauve dominates the upper half to match sketchybar/borders focus color.
+[color]
+background = default
+foreground = default
+gradient = 1
+gradient_count = 6
+gradient_color_1 = '#8aadf4'
+gradient_color_2 = '#b7bdf8'
+gradient_color_3 = '#c6a0f6'
+gradient_color_4 = '#c6a0f6'
+gradient_color_5 = '#f5bde6'
+gradient_color_6 = '#c6a0f6'

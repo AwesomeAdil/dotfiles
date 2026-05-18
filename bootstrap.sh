@@ -15,8 +15,15 @@ brew tap homebrew/cask-fonts 2>/dev/null || true
 
 # Core packages
 brew install --cask ghostty
+brew install --cask raycast
 brew install --cask font-jetbrains-mono-nerd-font
 brew install starship
+
+# cava (audio visualizer) + BlackHole (virtual audio loopback for system audio)
+# Post-install GUI step (one-time, per machine): Audio MIDI Setup → create
+# Multi-Output Device with built-in output + BlackHole 2ch; set as system output.
+brew install cava
+brew install --cask blackhole-2ch
 
 # Fun: random Pokémon ASCII on shell startup (used by zsh/welcome.zsh)
 # Upstream is GitLab-only; brew tap was unavailable. User-local install.

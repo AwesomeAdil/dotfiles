@@ -28,6 +28,7 @@ link "$DOTFILES/git/.gitconfig"         "$HOME/.gitconfig"
 link "$DOTFILES/sketchybar"             "$HOME/.config/sketchybar"
 link "$DOTFILES/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml"
 link "$DOTFILES/borders"                "$HOME/.config/borders"
+link "$DOTFILES/cava/config"            "$HOME/.config/cava/config"
 
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"

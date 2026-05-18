@@ -11,6 +11,22 @@ Tag previous looks you liked with `git tag look/<name>`. Revert with
   workspace cycle, just one modifier away)
 - docs/keymap.md + CHEATSHEET updated. Reload with `⌥⇧C`.
 
+## 2026-05-17 — cava + BlackHole (audio visualizer for Apple Music)
+- `brew install cava` + `brew install --cask blackhole-2ch` added to `bootstrap.sh`
+- `cava/config` symlinked to `~/.config/cava/config` by `install.sh`
+- Config uses `portaudio` (Homebrew cava is built without `audio_unit`); `source = auto` reads the system input device, which we point at BlackHole 2ch
+- Catppuccin Macchiato gradient (blue → mauve, 8 stops)
+- **One-time setup per machine** — BlackHole is a loopback driver, so audio has to go out *to* it AND come back in *from* it:
+  1. (If freshly installed) `sudo killall coreaudiod` so Core Audio picks up the new driver without rebooting
+  2. Open **Audio MIDI Setup** (Spotlight: `audio midi`)
+  3. `+` (bottom-left) → **Create Multi-Output Device**
+  4. Check **MacBook Pro Speakers** (or your headphones) **and** **BlackHole 2ch**. Drift Correction on everything except the master.
+  5. **System Settings → Sound → Output** → pick the Multi-Output Device (so you still hear music)
+  6. **System Settings → Sound → Input** → pick **BlackHole 2ch** (so cava reads the loopback)
+  7. Play music in Apple Music → run `cava` in a terminal
+- To disable visualization later: switch system output back to plain Speakers. The Multi-Output Device + Input setting can stay defined.
+- Tweak colors / sensitivity in `cava/config`. Quit with `q` or `⌃C`.
+
 ## 2026-05-15 — Pokémon colorscripts on shell startup
 - New `zsh/welcome.zsh` module — random Pokémon ASCII on every interactive shell
 - Installed via user-local git clone of `phoneybadger/pokemon-colorscripts` (GitLab); symlinked into `~/.local/bin/`. `bootstrap.sh` automates the clone+symlink. (No brew tap was available at implementation time.)
