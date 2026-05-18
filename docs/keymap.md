@@ -13,6 +13,8 @@ destructive actions.
 | Focus workspace 1..9 | `alt + 1..9` | |
 | Move focused window to workspace 1..9 | `alt + shift + 1..9` | |
 | Focus previous workspace | `alt + grave` | (`` ` `` key) |
+| Focus monitor prev/next | `ctrl + alt + ←/→` | wraps around |
+| Move focused window to monitor prev/next | `ctrl + alt + shift + ←/→` | "stronger" = add shift |
 | Toggle fullscreen | `alt + f` | |
 | Toggle split orientation | `alt + e` | i3 convention |
 | Toggle tiles ↔ accordion | `alt + a` | accordion = stacked, one visible (cmd-tab style) |

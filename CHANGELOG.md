@@ -3,6 +3,14 @@
 Tag previous looks you liked with `git tag look/<name>`. Revert with
 `git checkout look/<name> -- .` then `./install.sh`.
 
+## 2026-05-18 — AeroSpace multi-monitor keybinds
+- `ctrl-alt-←/→` → `focus-monitor --wrap-around prev/next`
+- `ctrl-alt-shift-←/→` → `move-node-to-monitor --wrap-around prev/next`
+- Convention: extends the existing `alt = focus / alt+shift = move` rule, scoped
+  to monitors via the `ctrl-alt-` namespace (matches the `ctrl-left/right`
+  workspace cycle, just one modifier away)
+- docs/keymap.md + CHEATSHEET updated. Reload with `⌥⇧C`.
+
 ## 2026-05-15 — Pokémon colorscripts on shell startup
 - New `zsh/welcome.zsh` module — random Pokémon ASCII on every interactive shell
 - Installed via user-local git clone of `phoneybadger/pokemon-colorscripts` (GitLab); symlinked into `~/.local/bin/`. `bootstrap.sh` automates the clone+symlink. (No brew tap was available at implementation time.)

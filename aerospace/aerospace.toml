@@ -93,6 +93,12 @@ alt-backtick = 'workspace-back-and-forth'
 ctrl-left  = 'workspace --wrap-around prev'
 ctrl-right = 'workspace --wrap-around next'
 
+# Monitors — focus prev/next, add shift to throw the focused window across.
+ctrl-alt-left        = 'focus-monitor --wrap-around prev'
+ctrl-alt-right       = 'focus-monitor --wrap-around next'
+ctrl-alt-shift-left  = 'move-node-to-monitor --wrap-around prev'
+ctrl-alt-shift-right = 'move-node-to-monitor --wrap-around next'
+
 # Layout
 alt-f           = 'fullscreen'
 alt-e           = 'layout tiles horizontal vertical'

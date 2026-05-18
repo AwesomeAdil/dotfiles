@@ -14,6 +14,8 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Focus workspace N | ⌥1 … ⌥9 |
 | Move window to workspace N | ⌥⇧1 … ⌥⇧9 |
 | Previous workspace | ⌥` (backtick) |
+| Focus monitor prev/next | ⌃⌥← / ⌃⌥→ |
+| Throw window to monitor prev/next | ⌃⌥⇧← / ⌃⌥⇧→ |
 | Fullscreen | ⌥F |
 | Toggle split orientation | ⌥E |
 | Tiles ↔ accordion | ⌥A |
@@ -28,6 +30,12 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
 stacked sub-container. ⌥⇧R if it ever goes weird.
+
+**First-run system tweak (once per Mac):** AeroSpace binds `ctrl-←` / `ctrl-→`
+to cycle workspaces, but macOS Mission Control claims those keys by default
+and intercepts them before AeroSpace sees them. Disable in:
+`System Settings → Keyboard → Keyboard Shortcuts → Mission Control →
+uncheck "Move left a space" and "Move right a space"`.
 
 ## When Claude Code's TUI looks corrupted (after a window resize)
 Caused by SIGWINCH (terminal size change) mid-render. Try in order:
