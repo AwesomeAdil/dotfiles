@@ -35,6 +35,12 @@ without user approval.
 - [ ] Pick a launcher app and stick with it (Raycast or speedoflight)
       User has tried before and not stuck with one. Pair with a "make it
       load on login" reminder so it stays in habit.
+- [ ] NEW direction (chosen 2026-06-02): a themed choose-gui app-launcher,
+      companion to Raycast (NOT a full replacement — choose can't do search/
+      calc/clipboard/extensions). Scope: app launch + a few custom actions,
+      headline action = display sleep (`pmset displaysleepnow`). Reuses the
+      same choose mechanism + Catppuccin tint as the alt-t palette picker.
+      Its own spec → plan → build when picked up.
 
 ## Stage 5 — Audio visualizer ✓ done 2026-05-17
 - [x] cava + BlackHole 2ch installed via `bootstrap.sh`
@@ -66,15 +72,23 @@ honest macOS read. Don't pull without approval.
       Spec: docs/superpowers/specs/2026-06-02-app-dock-switcher-design.md
 
 ### A. Wallpaper + theme picker  (Alphonso 3D carousel)
-- [ ] Visual picker to browse wallpapers/themes and switch fast.
-      In-stack option: Ghostty kitty-graphics protocol + fzf image
-      preview. Alternatives: Raycast, sketchybar popup.
-      OPEN FORK (deferred 2026-06-01): theming model — curated Catppuccin
-      (current hand-tuned approach) vs adaptive wallpaper-derived colors
-      (Alphonso's iris.py k-means in LAB space) vs hybrid. Decide before
-      designing this thread; it shapes everything.
-      Note: setting wallpaper on recent macOS needs `desktoppr`/AppleScript.
-      Feasibility: 🟢 medium. Natural hub — picker UI + gestures feed it.
+- [x] Theme picker BUILT 2026-06-02 — `alt-t` opens a native borderless
+      choose-gui overlay (Catppuccin-tinted) listing the 4 Catppuccin
+      variants; enter swaps the whole stack (ghostty/sketchybar/starship/
+      cava/borders) via `bin/swap-palette`. On branch `feat/palette-picker`
+      (not yet merged to main).
+      FORK RESOLVED: went curated-Catppuccin (hand-tuned), not adaptive.
+      Spec: docs/superpowers/specs/2026-06-02-palette-picker-overlay-design.md
+      Plan: docs/superpowers/plans/2026-06-02-palette-picker-overlay.md
+- [ ] Enhancement thread (requested 2026-06-02, user "huge fan"). Its own
+      spec → plan → build when picked up:
+      • more palettes beyond the 4 Catppuccin variants (Tokyo Night,
+        Gruvbox, Rosé Pine, …) — add `palettes/<name>.sh` (swap-palette skill
+        already documents this authoring path)
+      • per-theme wallpaper: each palette sets a matching wallpaper on swap
+        (recent macOS needs `desktoppr` or an AppleScript helper)
+      • deeper per-theme customization (per-variant accent choices, etc.)
+      Feasibility: 🟢 medium. The engine is already data-driven, so additive.
 
 ### C. Workspace overview / Mission-Control-style preview
 - [ ] "See what's on each aerospace workspace" at a glance, like the old
