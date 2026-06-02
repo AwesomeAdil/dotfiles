@@ -41,6 +41,11 @@ link "$DOTFILES/bottom_bar/local.bottom_bar.plist"   "$HOME/Library/LaunchAgents
 launchctl bootout   "gui/$(id -u)/local.bottom_bar" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.bottom_bar.plist" 2>/dev/null || true
 
+# Palette picker — system-wide Catppuccin swap (alt-t overlay + swap-palette skill).
+chmod +x "$DOTFILES/bin/swap-palette" "$DOTFILES/bin/palette-picker"
+link "$DOTFILES/bin/swap-palette"   "$HOME/.local/bin/swap-palette"
+link "$DOTFILES/bin/palette-picker" "$HOME/.local/bin/palette-picker"
+
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"
 if [ ! -f "$SECRETS" ]; then
