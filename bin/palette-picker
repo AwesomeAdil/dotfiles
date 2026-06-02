@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure the engine is on PATH (the alt-t launch env is minimal).
+export PATH="$HOME/.local/bin:$PATH"
+
+orig="$(swap-palette --current || true)"
+[ -n "$orig" ] || orig="macchiato"
+
+# fzf: arrow → live ghostty recolor; enter → selection; esc → empty + non-zero.
+choice="$(
+  swap-palette --list | fzf \
+    --prompt='palette ❯ ' \
+    --height=100% --layout=reverse --no-info --cycle \
+    --header='↑↓ preview · enter swap all · esc cancel' \
+    --bind='focus:execute-silent(swap-palette --ghostty-only {})'
+)" || choice=""
+
+if [ -n "$choice" ]; then
+  swap-palette "$choice"
+else
+  # cancelled: undo the live ghostty preview
+  swap-palette --ghostty-only "$orig"
+fi
