@@ -128,7 +128,7 @@ reload_ghostty() {
 
 reload_all() {
   [ "$PALETTE_RELOAD" = 1 ] || return 0
-  command -v sketchybar >/dev/null 2>&1 && sketchybar --reload >/dev/null 2>&1 || true
+  command -v sketchybar >/dev/null 2>&1 && pgrep -x sketchybar >/dev/null 2>&1 && sketchybar --reload >/dev/null 2>&1 || true
   reload_ghostty
   if command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1; then
     pkill -x borders 2>/dev/null || true
