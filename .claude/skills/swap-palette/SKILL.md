@@ -22,8 +22,8 @@ sketchybar --reload, borders restart; starship/cava apply on next prompt/
 launch). It does **not** commit — review with `git diff`, then suggest the
 `tag-look` skill if the user is happy.
 
-The user can also trigger this interactively with `⌥T` (the fzf overlay,
-`bin/palette-picker`).
+The user can also trigger this interactively with `⌥T` (the native
+choose-gui overlay, `bin/palette-picker`).
 
 If the user names a variant, just run the command. If not, ask which:
 - **Latte** — light, daytime

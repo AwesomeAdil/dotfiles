@@ -1,24 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ensure the engine is on PATH (the alt-t launch env is minimal).
-export PATH="$HOME/.local/bin:$PATH"
+# Native borderless palette overlay (choose-gui), themed Catppuccin Macchiato.
+# Launched by alt-t (see aerospace.toml). choose paints its OWN floating window,
+# so no terminal wrapper is needed. Pick + enter = swap the whole desktop;
+# esc / no selection = do nothing. (No live preview — choose commits on enter.)
 
-orig="$(swap-palette --current || true)"
-[ -n "$orig" ] || orig="macchiato"
+# The alt-t launch env is minimal: ensure the engine (~/.local/bin) AND the
+# Homebrew tools choose/sketchybar/borders (/opt/homebrew/bin) resolve.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 
-# fzf: arrow → live ghostty recolor; enter → selection; esc → empty + non-zero.
+# slug -> pretty label (VARIANT_LABEL from the palette data file).
+label_for() {
+  ( . "$DOTFILES/palettes/catppuccin-$1.sh" 2>/dev/null
+    printf '%s' "${VARIANT_LABEL:-$1}" )
+}
+
+slugs="$(swap-palette --list)"
+
+# Build the newline-separated label menu (command subst strips trailing \n).
+menu="$(for s in $slugs; do label_for "$s"; echo; done)"
+
+# choose: -n rows, -w width%, -s font size, -f font, -c match highlight (mauve),
+# -b selected-row background (surface0), -p prompt. Hex without leading '#'.
 choice="$(
-  swap-palette --list | fzf \
-    --prompt='palette ❯ ' \
-    --height=100% --layout=reverse --no-info --cycle \
-    --header='↑↓ preview · enter swap all · esc cancel' \
-    --bind='focus:execute-silent(swap-palette --ghostty-only {})'
-)" || choice=""
+  printf '%s\n' "$menu" | choose \
+    -n 4 -w 18 -s 20 \
+    -f "JetBrainsMono Nerd Font" \
+    -c c6a0f6 -b 363a4f \
+    -p "palette"
+)" || exit 0
+[ -n "$choice" ] || exit 0
 
-if [ -n "$choice" ]; then
-  swap-palette "$choice"
-else
-  # cancelled: undo the live ghostty preview
-  swap-palette --ghostty-only "$orig"
-fi
+# Map the chosen label back to its slug, then swap the whole desktop.
+for s in $slugs; do
+  if [ "$(label_for "$s")" = "$choice" ]; then
+    swap-palette "$s"
+    exit 0
+  fi
+done

@@ -27,7 +27,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Join with neighbor | ⌥⌃ + H/J/K/L |
 | Reload AeroSpace config | ⌥⇧C |
 | App-dock switcher | ⌥D → Tab/⇧Tab cycle · ⏎ launch · Esc cancel |
-| Palette picker | ⌥T → ↑↓ preview · ⏎ swap all · Esc cancel |
+| Palette picker | ⌥T → type/↑↓ pick · ⏎ swap all · Esc cancel |
 
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a

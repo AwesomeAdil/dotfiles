@@ -143,10 +143,10 @@ alt-shift-c = 'reload-config'
 # Open the app-dock switcher (see bottom_bar/switch.sh + [mode.dock.binding]).
 alt-d = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh open'
 
-# Palette picker overlay — floating Ghostty running fzf. Arrow to preview
-# (ghostty recolors live), enter swaps the whole desktop, esc cancels.
+# Palette picker overlay — native borderless chooser (choose-gui). Paints its
+# own floating window, pick + enter swaps the whole desktop, esc cancels.
 # See bin/palette-picker.
-alt-t = 'exec-and-forget /Applications/Ghostty.app/Contents/MacOS/ghostty --title=palette-picker --window-width=46 --window-height=14 -e /Users/dillards/.local/bin/palette-picker'
+alt-t = 'exec-and-forget /Users/dillards/.local/bin/palette-picker'
 
 # Enter resize sub-mode
 alt-r = 'mode resize'
@@ -168,10 +168,3 @@ shift-tab = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh prev'
 enter     = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh select'
 esc       = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh cancel'
 alt-d     = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh cancel'
-
-# Float the palette-picker overlay (matched by its pinned title) rather than
-# tiling it. See alt-t above / bin/palette-picker.
-[[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
-if.window-title-regex-substring = 'palette-picker'
-run = ['layout floating']
