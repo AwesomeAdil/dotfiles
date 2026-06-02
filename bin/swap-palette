@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+PALETTE_RELOAD="${PALETTE_RELOAD:-1}"
+
+# Canonical color order (matches sketchybar/colors.sh and the starship block).
+COLOR_NAMES=(ROSEWATER FLAMINGO PINK MAUVE RED MAROON PEACH YELLOW GREEN TEAL \
+             SKY SAPPHIRE BLUE LAVENDER TEXT SUBTEXT1 SUBTEXT0 OVERLAY2 OVERLAY1 \
+             OVERLAY0 SURFACE2 SURFACE1 SURFACE0 BASE MANTLE CRUST)
+
+# --- pure helpers ---------------------------------------------------------
+lc()  { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }   # bash 3.2: no ${x,,}
+rgb() { local v="${!1}"; printf '#%s' "${v#0xff}"; }       # NAME -> #rrggbb
+
+list_variants() {
+  local v
+  for v in latte frappe macchiato mocha; do
+    [ -f "$DOTFILES/palettes/catppuccin-$v.sh" ] && echo "$v"
+  done
+}
+
+current_variant() {
+  local line theme v
+  line="$(sed -n '1p' "$DOTFILES/ghostty/config")"
+  theme="${line#theme = \"}"; theme="${theme%\"}"
+  for v in latte frappe macchiato mocha; do
+    ( . "$DOTFILES/palettes/catppuccin-$v.sh"
+      [ "$GHOSTTY_THEME" = "$theme" ] && echo "$v" ) || true
+  done
+}
+
+load_variant() {
+  local v="$1" f="$DOTFILES/palettes/catppuccin-$1.sh"
+  [ -f "$f" ] || { echo "swap-palette: unknown palette '$v'" >&2; exit 1; }
+  # shellcheck disable=SC1090
+  . "$f"
+}
+
+usage() {
+  cat >&2 <<'EOF'
+usage: swap-palette <variant>          swap the whole desktop
+       swap-palette --ghostty-only <v> rewrite ghostty theme + reload (preview)
+       swap-palette --list             list available variants
+       swap-palette --current          print the current variant
+variants: latte frappe macchiato mocha
+EOF
+}
+
+main() {
+  case "${1:-}" in
+    --list)         list_variants ;;
+    --current)      current_variant ;;
+    --ghostty-only) shift; ghostty_only "${1:-}" ;;
+    -h|--help|"")   usage ;;
+    *)              full_swap "$1" ;;
+  esac
+}
+
+# (apply_* / reload_* / full_swap / ghostty_only added in Tasks 3–4)
+full_swap()    { :; }   # placeholder, replaced in Task 3
+ghostty_only() { :; }   # placeholder, replaced in Task 4
+
+[ "${BASH_SOURCE[0]}" = "${0}" ] && main "$@"
