@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Bottom dock — a SECOND sketchybar instance (position=bottom) used as an app
+# launcher island. Launched by ~/.local/bin/bottom_bar (a symlink → sketchybar),
+# which loads this file from ~/.config/bottom_bar/sketchybarrc.
+#
+# Starts HIDDEN; alt-d (aerospace) toggles `--bar hidden`. Clicking an app
+# launches it and hides the dock again.
+#
+# IMPORTANT: inside this file we address THIS instance by its own name ($BAR),
+# never `sketchybar` — calling `sketchybar` here would talk to the TOP bar.
+#
+# Reuses the main bar's Catppuccin Macchiato colors + sketchybar-app-font
+# glyphs, so the dock matches the top bar with zero duplication.
+
+source "$HOME/.config/sketchybar/colors.sh"
+source "$HOME/.config/sketchybar/plugins/icon_map.sh"
+
+BAR="$HOME/.local/bin/${BAR_NAME:-bottom_bar}"
+
+source "$HOME/.config/bottom_bar/apps.sh"   # DOCK_APPS=(...) — shared with switch.sh
+
+# ---- bar: transparent full-width strip at the bottom. The visible "dock" is a
+#      centered bracket island (below) drawn behind the app icons. ------------
+$BAR --bar \
+     position=bottom \
+     height=64 \
+     y_offset=6 \
+     color=0x00000000 \
+     border_width=0 \
+     margin=0 \
+     padding_left=0 \
+     padding_right=0 \
+     blur_radius=30 \
+     shadow=on \
+     sticky=on \
+     topmost=window \
+     show_in_fullscreen=off \
+     hidden=on
+
+# ---- defaults for the launcher icons ----------------------------------------
+$BAR --default \
+     icon.font="sketchybar-app-font:Regular:28.0" \
+     icon.color=$ICON_COLOR \
+     icon.padding_left=10 \
+     icon.padding_right=10 \
+     label.drawing=off \
+     background.drawing=off
+
+# ---- one launcher item per app, in the CENTER region ------------------------
+members=()
+for app in "${DOCK_APPS[@]}"; do
+  __icon_map "$app"
+  $BAR --add item "dock.$app" center \
+       --set "dock.$app" \
+             icon="$icon_result" \
+             click_script="open -a '$app'; $BAR --bar hidden=on; /opt/homebrew/bin/aerospace mode main"
+  members+=("dock.$app")
+done
+
+# ---- bracket = the rounded translucent island behind the icons --------------
+$BAR --add bracket dock "${members[@]}" \
+     --set dock \
+           background.drawing=on \
+           background.color=$BAR_COLOR \
+           background.border_color=$MAUVE \
+           background.border_width=2 \
+           background.corner_radius=20 \
+           background.height=52
+
+$BAR --update
+echo "bottom_bar dock loaded"
