@@ -26,9 +26,20 @@ link "$DOTFILES/zsh/.zshrc"             "$HOME/.zshrc"
 link "$DOTFILES/starship/starship.toml" "$HOME/.config/starship.toml"
 link "$DOTFILES/git/.gitconfig"         "$HOME/.gitconfig"
 link "$DOTFILES/sketchybar"             "$HOME/.config/sketchybar"
+link "$DOTFILES/bottom_bar"             "$HOME/.config/bottom_bar"
 link "$DOTFILES/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml"
 link "$DOTFILES/borders"                "$HOME/.config/borders"
 link "$DOTFILES/cava/config"            "$HOME/.config/cava/config"
+
+# Bottom dock — a SECOND sketchybar instance named "bottom_bar". sketchybar
+# derives its config dir from the binary name, so we symlink a renamed binary
+# (~/.local/bin/bottom_bar) and start it at login via a LaunchAgent.
+# Config: bottom_bar/sketchybarrc; switcher engine: bottom_bar/switch.sh.
+chmod +x "$DOTFILES/bottom_bar/switch.sh" "$DOTFILES/bottom_bar/sketchybarrc"
+link "/opt/homebrew/bin/sketchybar"                  "$HOME/.local/bin/bottom_bar"
+link "$DOTFILES/bottom_bar/local.bottom_bar.plist"   "$HOME/Library/LaunchAgents/local.bottom_bar.plist"
+launchctl bootout   "gui/$(id -u)/local.bottom_bar" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.bottom_bar.plist" 2>/dev/null || true
 
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"
