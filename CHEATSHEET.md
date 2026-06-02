@@ -27,6 +27,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Join with neighbor | ⌥⌃ + H/J/K/L |
 | Reload AeroSpace config | ⌥⇧C |
 | App-dock switcher | ⌥D → Tab/⇧Tab cycle · ⏎ launch · Esc cancel |
+| Palette picker | ⌥T → ↑↓ preview · ⏎ swap all · Esc cancel |
 
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
@@ -108,6 +109,7 @@ Workspace switches send one clean resize event that TUIs handle fine.)
 | Create + cd into dir | `mkcd <name>` |
 | Switch Claude profile | `claude` (personal) / `claude-work` |
 | Tag current look | (use the `tag-look` skill in Claude) |
+| Swap colour palette | ⌥T overlay, or the `swap-palette` skill |
 | Tweak random Pokémon banner | edit `zsh/welcome.zsh` |
 | Visualize Apple Music | `cava` (needs Multi-Output → BlackHole as system output) |
 | Revert to a tagged look | `git checkout look/<name> -- . && ./install.sh` |

@@ -27,6 +27,7 @@ destructive actions.
 | Enter resize mode | `alt + r` | `h/j/k/l` resize, `esc/enter` exit |
 | Reload WM config | `alt + shift + c` | i3 convention |
 | Open app-dock switcher | `alt + d` | shows the bottom dock; then `tab`/`shift-tab` cycle, `enter` launch, `esc`/`alt-d` cancel |
+| Open palette picker | `alt + t` | floating fzf overlay; `↑/↓` previews (Ghostty recolors live), `enter` swaps the whole desktop, `esc` cancels |
 
 ## Conflicts deliberately avoided
 
