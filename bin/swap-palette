@@ -57,8 +57,68 @@ main() {
   esac
 }
 
-# (apply_* / reload_* / full_swap / ghostty_only added in Tasks 3–4)
-full_swap()    { :; }   # placeholder, replaced in Task 3
+apply_ghostty() {
+  sed -i '' "1s|.*|theme = \"$GHOSTTY_THEME\"|" "$DOTFILES/ghostty/config"
+}
+
+apply_sketchybar() {
+  local f="$DOTFILES/sketchybar/colors.sh" n
+  for n in "${COLOR_NAMES[@]}"; do
+    sed -i '' "s|^export $n=0x.*|export $n=${!n}|" "$f"
+  done
+  sed -i '' "s|^export BAR_COLOR=0x[0-9a-fA-F]*|export BAR_COLOR=0xcc${BASE#0xff}|" "$f"
+  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" "$f"
+}
+
+apply_sketchybarrc() {
+  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" \
+    "$DOTFILES/sketchybar/sketchybarrc"
+}
+
+apply_starship() {
+  local f="$DOTFILES/starship/starship.toml" tmp n
+  sed -i '' "s|^palette = '.*'|palette = '$STARSHIP_PALETTE'|" "$f"
+  sed -i '' "s|Catppuccin [A-Z][a-zé]* palette|Catppuccin $VARIANT_LABEL palette|" "$f"
+  # Regenerate the [palettes.*] block (assumed last block in the file).
+  tmp="$(mktemp)"
+  awk '/^\[palettes\.catppuccin_/{exit} {print}' "$f" > "$tmp"
+  echo "[palettes.$STARSHIP_PALETTE]" >> "$tmp"
+  for n in "${COLOR_NAMES[@]}"; do
+    printf '%s = "%s"\n' "$(lc "$n")" "$(rgb "$n")" >> "$tmp"
+  done
+  mv "$tmp" "$f"
+}
+
+apply_cava() {
+  local f="$DOTFILES/cava/config" i name
+  for i in 1 2 3 4 5 6; do
+    name="${CAVA_GRADIENT[$((i-1))]}"
+    sed -i '' "s|^gradient_color_$i = '.*'|gradient_color_$i = '$(rgb "$name")'|" "$f"
+  done
+  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" "$f"
+}
+
+apply_borders() {
+  local f="$DOTFILES/borders/bordersrc" accent="${!BORDER_ACCENT}"
+  sed -i '' "s|^\( *active_color=\)0x[0-9a-fA-F]*|\1$accent|" "$f"
+  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|g" "$f"
+}
+
+full_swap() {
+  load_variant "$1"
+  apply_ghostty
+  apply_sketchybar
+  apply_sketchybarrc
+  apply_starship
+  apply_cava
+  apply_borders
+  reload_all
+  echo "✓ palette → $VARIANT_LABEL"
+  echo "  review:   git -C \"$DOTFILES\" diff"
+  echo "  happy?    snapshot it with the tag-look skill"
+}
+
 ghostty_only() { :; }   # placeholder, replaced in Task 4
+reload_all()   { :; }   # placeholder, replaced in Task 4
 
 [ "${BASH_SOURCE[0]}" = "${0}" ] && main "$@"

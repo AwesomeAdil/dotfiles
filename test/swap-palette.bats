@@ -47,3 +47,41 @@ setup() {
 @test "rgb helper strips 0xff to #rrggbb" {
   ( . "$SUT" >/dev/null 2>&1 || true; MAUVE=0xffc6a0f6; [ "$(rgb MAUVE)" = "#c6a0f6" ] )
 }
+
+# Copy the themeable configs into a throwaway DOTFILES and never reload.
+make_fixture() {
+  export DOTFILES="$BATS_TEST_TMPDIR/df"
+  export PALETTE_RELOAD=0
+  mkdir -p "$DOTFILES"/{ghostty,sketchybar,starship,cava,borders,palettes}
+  cp "$REPO/ghostty/config"          "$DOTFILES/ghostty/config"
+  cp "$REPO/sketchybar/colors.sh"    "$DOTFILES/sketchybar/colors.sh"
+  cp "$REPO/sketchybar/sketchybarrc" "$DOTFILES/sketchybar/sketchybarrc"
+  cp "$REPO/starship/starship.toml"  "$DOTFILES/starship/starship.toml"
+  cp "$REPO/cava/config"             "$DOTFILES/cava/config"
+  cp "$REPO/borders/bordersrc"       "$DOTFILES/borders/bordersrc"
+  cp "$REPO"/palettes/catppuccin-*.sh "$DOTFILES/palettes/"
+}
+
+@test "full swap to mocha rewrites all six targets with known-good values" {
+  make_fixture
+  run "$SUT" mocha
+  [ "$status" -eq 0 ]
+
+  # ghostty
+  [ "$(sed -n '1p' "$DOTFILES/ghostty/config")" = 'theme = "Catppuccin Mocha"' ]
+  # sketchybar colors + derived bar bg
+  grep -qx 'export MAUVE=0xffcba6f7'   "$DOTFILES/sketchybar/colors.sh"
+  grep -qx 'export BASE=0xff1e1e2e'    "$DOTFILES/sketchybar/colors.sh"
+  grep -q  '^export BAR_COLOR=0xcc1e1e2e' "$DOTFILES/sketchybar/colors.sh"
+  # semantic aliases must be preserved untouched
+  grep -qx 'export ITEM_BG_COLOR=$SURFACE0' "$DOTFILES/sketchybar/colors.sh"
+  # starship
+  grep -qx "palette = 'catppuccin_mocha'" "$DOTFILES/starship/starship.toml"
+  grep -qFx '[palettes.catppuccin_mocha]'  "$DOTFILES/starship/starship.toml"
+  grep -qx 'mauve = "#cba6f7"'            "$DOTFILES/starship/starship.toml"
+  # cava (gradient_3 = mauve, gradient_1 = blue)
+  grep -qx "gradient_color_1 = '#89b4fa'" "$DOTFILES/cava/config"
+  grep -qx "gradient_color_3 = '#cba6f7'" "$DOTFILES/cava/config"
+  # borders
+  grep -q  'active_color=0xffcba6f7' "$DOTFILES/borders/bordersrc"
+}
