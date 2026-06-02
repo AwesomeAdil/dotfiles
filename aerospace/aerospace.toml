@@ -39,14 +39,27 @@ exec-on-workspace-change = [
 [key-mapping]
 preset = 'qwerty'
 
-# Gaps — small to start; tune by feel during the trial.
+# Gaps — per-monitor on the built-in display since high-DPI scaling makes
+# the external-tuned values feel loose on the laptop.
+#
+# outer.top math:
+#   - macOS reserves ~25px at the top for the menu bar even when sketchybar
+#     visually covers it (sketchybar uses topmost=window, draws below the
+#     menu bar reservation). Aerospace places windows starting at
+#     `menu_bar_reserved + outer.top`, so on laptop the effective gap
+#     beneath the bar = (25 + outer.top) - bar_height(30).
+#   - Built-in (laptop, menu bar visible): outer.top=0 → zero visible gap.
+#   - External (typically menu-bar-hidden / non-primary): outer.top=38
+#     → 30 bar + 8px gap, matches what felt right before.
+#   - If you ever enable "Auto-hide menu bar" on the laptop, bump built-in
+#     outer.top to ~32 so windows still sit just below the bar.
 [gaps]
 inner.horizontal = 8
 inner.vertical   = 8
 outer.left       = 8
-outer.bottom     = 8
-outer.top        = 38   # 30 sketchybar height + 8 gap
-outer.right      = 8
+outer.bottom     = [{ monitor.'built-in' = 4 }, 8]
+outer.top        = [{ monitor.'built-in' = 0 }, 38]
+outer.right      = [{ monitor.'built-in' = 4 }, 8]
 
 # Main binding mode — every binding here is in docs/keymap.md.
 [mode.main.binding]
@@ -88,6 +101,11 @@ alt-shift-9 = 'move-node-to-workspace 9'
 # Previous workspace
 alt-backtick = 'workspace-back-and-forth'
 
+# Swap the focused workspace's windows with the next / previous (wraps 1<->9).
+# Delegates to the repo script (also exposed as the `swap-workspaces` zsh fn).
+alt-s       = 'exec-and-forget /Users/dillards/dotfiles/aerospace/swap-workspaces.sh --next'
+alt-shift-s = 'exec-and-forget /Users/dillards/dotfiles/aerospace/swap-workspaces.sh --prev'
+
 # Cycle workspaces with ctrl-left / ctrl-right (replaces native Mission
 # Control Spaces shortcut so it drives AeroSpace + sketchybar instead).
 ctrl-left  = 'workspace --wrap-around prev'
@@ -122,6 +140,9 @@ alt-shift-q = 'close'
 # Reload config
 alt-shift-c = 'reload-config'
 
+# Open the app-dock switcher (see bottom_bar/switch.sh + [mode.dock.binding]).
+alt-d = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh open'
+
 # Enter resize sub-mode
 alt-r = 'mode resize'
 
@@ -133,3 +154,12 @@ k     = 'resize height -50'
 l     = 'resize width +50'
 enter = 'mode main'
 esc   = 'mode main'
+
+# App-dock switcher sub-mode — entered by alt-d (via `switch.sh open`). The dock
+# shows with the first app highlighted; cycle with Tab and pick like cmd-Tab.
+[mode.dock.binding]
+tab       = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh next'
+shift-tab = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh prev'
+enter     = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh select'
+esc       = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh cancel'
+alt-d     = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh cancel'
