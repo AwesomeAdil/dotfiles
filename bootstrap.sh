@@ -18,6 +18,7 @@ brew install --cask ghostty
 brew install --cask raycast
 brew install --cask font-jetbrains-mono-nerd-font
 brew install starship
+brew install bats-core   # shell test runner (dotfiles test suite)
 
 # cava (audio visualizer) + BlackHole (virtual audio loopback for system audio)
 # Post-install GUI step (one-time, per machine): Audio MIDI Setup → create
