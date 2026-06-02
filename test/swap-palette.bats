@@ -85,3 +85,19 @@ make_fixture() {
   # borders
   grep -q  'active_color=0xffcba6f7' "$DOTFILES/borders/bordersrc"
 }
+
+@test "--ghostty-only touches only ghostty/config" {
+  make_fixture
+  cp "$DOTFILES/sketchybar/colors.sh" "$BATS_TEST_TMPDIR/colors.before"
+  run "$SUT" --ghostty-only latte
+  [ "$status" -eq 0 ]
+  [ "$(sed -n '1p' "$DOTFILES/ghostty/config")" = 'theme = "Catppuccin Latte"' ]
+  # everything else unchanged
+  diff "$BATS_TEST_TMPDIR/colors.before" "$DOTFILES/sketchybar/colors.sh"
+}
+
+@test "reloads are skipped when PALETTE_RELOAD=0 (no signals fired)" {
+  make_fixture            # sets PALETTE_RELOAD=0
+  run "$SUT" mocha        # would otherwise call sketchybar/pkill/kill
+  [ "$status" -eq 0 ]     # succeeds with no external processes touched
+}

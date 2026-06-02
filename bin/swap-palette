@@ -118,7 +118,29 @@ full_swap() {
   echo "  happy?    snapshot it with the tag-look skill"
 }
 
-ghostty_only() { :; }   # placeholder, replaced in Task 4
-reload_all()   { :; }   # placeholder, replaced in Task 4
+reload_ghostty() {
+  [ "$PALETTE_RELOAD" = 1 ] || return 0
+  # ONLY SIGUSR2 — any other signal crashes Ghostty. Reloads all windows.
+  if pgrep -x ghostty >/dev/null 2>&1; then
+    kill -s USR2 $(pgrep -x ghostty) 2>/dev/null || true
+  fi
+}
+
+reload_all() {
+  [ "$PALETTE_RELOAD" = 1 ] || return 0
+  command -v sketchybar >/dev/null 2>&1 && sketchybar --reload >/dev/null 2>&1 || true
+  reload_ghostty
+  if command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1; then
+    pkill -x borders 2>/dev/null || true
+    ( "$DOTFILES/borders/bordersrc" >/dev/null 2>&1 & )
+  fi
+  # cava: config rewritten; it re-reads on next launch (foreground TUI).
+}
+
+ghostty_only() {
+  load_variant "$1"
+  apply_ghostty
+  reload_ghostty
+}
 
 [ "${BASH_SOURCE[0]}" = "${0}" ] && main "$@"
