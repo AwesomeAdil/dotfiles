@@ -13,6 +13,7 @@ destructive actions.
 | Focus workspace 1..9 | `alt + 1..9` | |
 | Move focused window to workspace 1..9 | `alt + shift + 1..9` | |
 | Focus previous workspace | `alt + grave` | (`` ` `` key) |
+| Swap workspace windows with next/prev | `alt + s` / `alt + shift + s` | swaps focused workspace's windows with adjacent (wraps 1↔9) |
 | Focus monitor prev/next | `ctrl + alt + ←/→` | wraps around |
 | Move focused window to monitor prev/next | `ctrl + alt + shift + ←/→` | "stronger" = add shift |
 | Toggle fullscreen | `alt + f` | |
@@ -25,6 +26,7 @@ destructive actions.
 | Close focused window | `alt + shift + q` | |
 | Enter resize mode | `alt + r` | `h/j/k/l` resize, `esc/enter` exit |
 | Reload WM config | `alt + shift + c` | i3 convention |
+| Open app-dock switcher | `alt + d` | shows the bottom dock; then `tab`/`shift-tab` cycle, `enter` launch, `esc`/`alt-d` cancel |
 
 ## Conflicts deliberately avoided
 

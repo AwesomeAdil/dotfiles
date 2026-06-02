@@ -26,6 +26,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Resize mode (enter) | ⌥R → H/J/K/L → ⏎ to exit |
 | Join with neighbor | ⌥⌃ + H/J/K/L |
 | Reload AeroSpace config | ⌥⇧C |
+| App-dock switcher | ⌥D → Tab/⇧Tab cycle · ⏎ launch · Esc cancel |
 
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
@@ -110,6 +111,66 @@ Workspace switches send one clean resize event that TUIs handle fine.)
 | Tweak random Pokémon banner | edit `zsh/welcome.zsh` |
 | Visualize Apple Music | `cava` (needs Multi-Output → BlackHole as system output) |
 | Revert to a tagged look | `git checkout look/<name> -- . && ./install.sh` |
+
+## Break-time toys
+Terminal fidget / fun. Install on demand; not part of `bootstrap.sh`. Add new
+finds here as you go — this is the curiosity shelf.
+
+### Eye candy / system info
+| Command | What | Install |
+|---|---|---|
+| `fastfetch` | modern neofetch replacement (neofetch is unmaintained) | `brew install fastfetch` |
+| `onefetch` | fastfetch but for the current git repo | `brew install onefetch` |
+| `btop` | process/CPU/mem dashboard | `brew install btop` |
+| `gping <host>` | ping with live ASCII chart | `brew install gping` |
+
+### Weather / world
+| Command | What |
+|---|---|
+| `curl wttr.in` | full forecast for your IP location |
+| `curl wttr.in/Toronto?0` | current conditions only |
+| `curl wttr.in/?format=3` | one-line summary (sketchybar-friendly) |
+| `curl rate.sx/btc` | crypto price chart in ASCII |
+| `curl parrot.live` | dancing parrot, pure fidget (Ctrl-C to escape) |
+
+### Motion / ambient
+| Command | What | Install |
+|---|---|---|
+| `cava` | audio visualizer (already configured ✓) | already installed |
+| `pipes.sh` | animated pipes screensaver | `brew install pipes-sh` |
+| `cmatrix` | the Matrix digital rain | `brew install cmatrix` |
+| `asciiquarium` | ASCII fish tank, genuinely soothing | `brew install asciiquarium` |
+
+### Silly / joke
+| Command | What | Install |
+|---|---|---|
+| `sl` | steam locomotive when you typo `ls` | `brew install sl` |
+| `fortune \| cowsay \| lolcat` | classic rainbow nonsense | `brew install fortune cowsay lolcat` |
+| `figlet "hello"` | big ASCII banners | `brew install figlet` |
+| `toilet -f mono12 -F gay "hi"` | figlet with color filters | `brew install toilet` |
+
+### SSH / telnet destinations (the "go to a server" thing)
+No install needed — just connect.
+
+| Command | What |
+|---|---|
+| `telnet towel.blinkenlights.nl` | Star Wars Episode IV in ASCII (the classic) |
+| `ssh sshtron.zachlatta.com` | multiplayer Tron light cycles vs strangers |
+| `ssh terminal.shop` | buy coffee from your terminal (real, amusing) |
+| `nc mapscii.me` | scrollable ASCII world map, pan/zoom with mouse |
+
+### Tiny games (offline fidget)
+| Command | What | Install |
+|---|---|---|
+| `nudoku` | sudoku TUI | `brew install nudoku` |
+| `bastet` | evil tetris | `brew install bastet` |
+| `moon-buggy` | drive a buggy over craters | `brew install moon-buggy` |
+
+### Real time-sinks (roguelikes — hours, not minutes)
+| Command | What | Install |
+|---|---|---|
+| `crawl` | Dungeon Crawl Stone Soup. Streamlined, fair, winnable in 5–20h. **Start here.** | `brew install crawl` |
+| `nethack` | NetHack (1987). Baroque, encyclopedic, you-vs-the-wiki at nethackwiki.com | `brew install nethack` |
 
 ## Learning corner
 Commands the user is building confidence with. Real examples added as they

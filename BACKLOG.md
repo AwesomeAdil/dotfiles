@@ -43,6 +43,57 @@ without user approval.
       system output. Walkthrough in CHANGELOG "cava + BlackHole" entry.
 - [ ] (Optional) tag `look/cava` once the visualizer is dialed in
 
+## Stage 6 — Alphonso-inspired desktop polish (captured 2026-06-01)
+
+Inspired by `Harman1307/Alphonso` (a Linux/MangoWM rice on r/unixporn).
+Alphonso itself is Wayland-only — we adapt the *ideas*, not port it. Four
+independent threads, each its own spec → plan → build. Feasibility is an
+honest macOS read. Don't pull without approval.
+
+### B. Custom app dock  ✓ built 2026-06-02 (autostart load pending)
+- [x] Bottom dock = a SECOND sketchybar instance ("bottom_bar", position
+      bottom): a centered translucent island of the 6 main apps (Firefox,
+      Messages, Calendar, Music, Claude, Ghostty), reusing the stack's
+      `sketchybar-app-font` glyphs + Catppuccin colors. Files in `bottom_bar/`.
+- [x] App-switcher mode: `alt-d` opens it (shows dock, highlights first app,
+      enters aerospace `dock` mode); `tab`/`shift-tab` cycle, `enter` launches,
+      `esc`/`alt-d` cancel; a mouse-click also launches + exits. Engine:
+      `bottom_bar/switch.sh`; bindings in `aerospace.toml [mode.dock.binding]`.
+- [ ] Activate autostart on this machine: load the LaunchAgent
+      (`bottom_bar/local.bottom_bar.plist`) — wired into `install.sh`; needs one
+      `launchctl bootstrap` or a fresh `./install.sh`. Until then the dock is a
+      manual launch (gone on reboot).
+      Spec: docs/superpowers/specs/2026-06-02-app-dock-switcher-design.md
+
+### A. Wallpaper + theme picker  (Alphonso 3D carousel)
+- [ ] Visual picker to browse wallpapers/themes and switch fast.
+      In-stack option: Ghostty kitty-graphics protocol + fzf image
+      preview. Alternatives: Raycast, sketchybar popup.
+      OPEN FORK (deferred 2026-06-01): theming model — curated Catppuccin
+      (current hand-tuned approach) vs adaptive wallpaper-derived colors
+      (Alphonso's iris.py k-means in LAB space) vs hybrid. Decide before
+      designing this thread; it shapes everything.
+      Note: setting wallpaper on recent macOS needs `desktoppr`/AppleScript.
+      Feasibility: 🟢 medium. Natural hub — picker UI + gestures feed it.
+
+### C. Workspace overview / Mission-Control-style preview
+- [ ] "See what's on each aerospace workspace" at a glance, like the old
+      macOS triple-swipe preview.
+      Caveat: aerospace workspaces are NOT macOS Spaces, so the native
+      Mission Control / triple-swipe will never reflect them.
+      Hard version: per-workspace `screencapture` thumbnails in a grid.
+      Light version: popup showing each workspace's app icons enlarged
+      (reuses the per-space glyph painting already in sketchybarrc).
+      Feasibility: 🔴 hard (live thumbnails) / 🟡 medium (icon popup).
+
+### D. Trackpad swipe gestures  ("steal the swipes")
+- [ ] Bind 3-finger trackpad swipes → aerospace workspace next/prev, and
+      possibly → open the picker (A) or workspace overview (C).
+      aerospace has no native gesture support; needs a helper (an
+      open-source swipe→aerospace bridge, or BetterTouchTool). Pin down
+      the exact tool when this thread starts.
+      Feasibility: 🟡 medium. Enhances A and C.
+
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
 - [ ] `add-zsh-plugin` skill — add a plugin to plugins.zsh safely
