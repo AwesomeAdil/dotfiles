@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# build-wifi-ssid — compile + package + sign the Wi-Fi SSID helper.
+#
+# This is the ONLY compiled artifact in these otherwise pure-bash dotfiles. It
+# exists because macOS 14+ gates the Wi-Fi network name behind Location Services,
+# which is only granted to a signed .app BUNDLE (TCC keys the grant on bundle id).
+# Source: bin/wifi-ssid.swift. Consumer: sketchybar/plugins/wifi.sh.
+#
+# IDEMPOTENT: safe to re-run (install.sh calls it). First launch of the helper
+# prompts once for Location access — click Allow.
+#
+# IF IT EVER BREAKS (future macOS API change): wifi.sh already falls back to the
+# plain connected icon when the helper prints nothing. To fully remove it:
+#   rm -rf ~/.local/share/WifiSSID.app
+# and the bar keeps working with the icon-only Wi-Fi widget.
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+SRC="$DOTFILES/bin/wifi-ssid.swift"
+APP="$HOME/.local/share/WifiSSID.app"
+MACOS_DIR="$APP/Contents/MacOS"
+BIN="$MACOS_DIR/wifi-ssid"
+
+mkdir -p "$MACOS_DIR"
+
+# Info.plist: the usage strings + stable bundle id are what let TCC prompt for
+# and remember the Location grant.
+cat > "$APP/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key>          <string>wifi-ssid</string>
+  <key>CFBundleIdentifier</key>          <string>com.adil.wifissid</string>
+  <key>CFBundleName</key>                <string>WifiSSID</string>
+  <key>CFBundlePackageType</key>         <string>APPL</string>
+  <key>CFBundleShortVersionString</key>  <string>1.0</string>
+  <key>CFBundleVersion</key>             <string>1</string>
+  <key>LSUIElement</key>                 <true/>
+  <key>LSMinimumSystemVersion</key>      <string>11.0</string>
+  <key>NSLocationUsageDescription</key>
+    <string>Reads the current Wi-Fi network name to show it in the status bar.</string>
+  <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Reads the current Wi-Fi network name to show it in the status bar.</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Reads the current Wi-Fi network name to show it in the status bar.</string>
+</dict>
+</plist>
+PLIST
+
+swiftc -O "$SRC" -o "$BIN" \
+  -framework Foundation -framework CoreWLAN -framework CoreLocation
+
+# Ad-hoc sign the bundle so TCC will track its Location grant.
+codesign --force --sign - --identifier com.adil.wifissid "$APP" >/dev/null 2>&1 \
+  || codesign --force --sign - "$APP" >/dev/null 2>&1
+
+echo "✓ built $APP"
+
+# --- LaunchAgent ---------------------------------------------------------------
+# macOS only unredacts the SSID for the process it holds "responsible". A child
+# of sketchybar/shell is attributed to the parent (redacted); a launchd-owned
+# process is its own responsible process (unredacted). So a LaunchAgent runs the
+# helper on a timer; it writes ~/.cache/wifi-ssid, and wifi.sh just reads that.
+AGENT="$HOME/Library/LaunchAgents/com.adil.wifissid.plist"
+mkdir -p "$HOME/Library/LaunchAgents"
+cat > "$AGENT" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>            <string>com.adil.wifissid</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/open</string>
+    <string>-g</string>
+    <string>$APP</string>
+  </array>
+  <key>RunAtLoad</key>        <true/>
+  <key>StartInterval</key>    <integer>60</integer>
+  <key>ProcessType</key>      <string>Background</string>
+</dict>
+</plist>
+PLIST
+
+launchctl bootout   "gui/$(id -u)/com.adil.wifissid" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$AGENT" 2>/dev/null || true
+launchctl kickstart -k "gui/$(id -u)/com.adil.wifissid" 2>/dev/null || true
+echo "✓ loaded LaunchAgent com.adil.wifissid (refreshes ~/.cache/wifi-ssid every 60s)"

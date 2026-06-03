@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Bridge: run cava (raw ascii, reading BlackHole) and map each frame to block
+# glyphs pushed to the sketchybar `cava` item. Started/stopped by bin/cava-toggle
+# (which also switches audio output to the Multi-Output device). Runs only while
+# the visualizer is toggled on, so there's no idle cost when it's off.
+export PATH="/opt/homebrew/bin:$PATH"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+CFG="$DOTFILES/cava/config-bar"
+
+# Each Braille cell packs TWO single-dot-wide bars (left + right column), each
+# filling outward from the vertical middle. So cava's 24 bars render in 12 cells
+# → a denser, more cohesive waveform. Index = leftLevel*4 + rightLevel, where a
+# level is the cava value (0-7) halved to 0-3 (rows: baseline ⠤ → centre → full).
+# Every cell is a visible single-width glyph (no blank ⠀ that gets trimmed) →
+# constant 12-char label, so nothing slides.
+braille=('⠤' '⠴' '⢴' '⢼' '⠦' '⠶' '⢶' '⢾' '⡦' '⡶' '⣶' '⣾' '⡧' '⡷' '⣷' '⣿')
+
+cava -p "$CFG" 2>/dev/null | while IFS=';' read -ra v; do
+  out=""; i=0
+  while [ "$i" -lt 24 ]; do
+    a="${v[$i]}"; b="${v[$((i + 1))]}"
+    case "$a" in (''|*[!0-7]*) a=0 ;; esac
+    case "$b" in (''|*[!0-7]*) b=0 ;; esac
+    out+="${braille[$(( (a / 2) * 4 + (b / 2) ))]}"
+    i=$((i + 2))
+  done
+  sketchybar --set cava label="$out" 2>/dev/null
+done

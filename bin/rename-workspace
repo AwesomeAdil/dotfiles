@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -eu   # NOT pipefail: `grep | head` for a not-yet-named workspace exits
+          # non-zero and would otherwise abort before the dialog shows.
+
+# Rename the focused AeroSpace workspace's sketchybar title.
+# Launched by alt-shift-t (no TTY) and by clicking the center title item, so it
+# uses a native osascript dialog (no terminal required). Writes workspace_names
+# and re-triggers the sketchybar refresh.
+#
+# The keybind launch env is minimal — make the Homebrew tools resolve.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/sketchybar}"
+NAMES_FILE="$CONFIG_DIR/workspace_names"
+
+ws=$(aerospace list-workspaces --focused 2>/dev/null) || exit 0
+[ -n "$ws" ] || exit 0
+
+current=$(grep "^${ws}|" "$NAMES_FILE" 2>/dev/null | head -1)
+current="${current#*|}"
+
+# Native dialog; Cancel returns non-zero (error -128) → exit without changes.
+new=$(osascript - "$ws" "$current" <<'OSA' 2>/dev/null
+on run argv
+  set wsNum to item 1 of argv
+  set cur to item 2 of argv
+  set r to display dialog "Name workspace " & wsNum & ":" default answer cur ¬
+    buttons {"Cancel", "Save"} default button "Save" with title "Workspace name"
+  return text returned of r
+end run
+OSA
+) || exit 0
+
+# Rewrite the file: drop any existing line for this ws, add the new one (if set),
+# keep the comment header on top and the rest sorted by workspace number.
+tmp=$(mktemp)
+grep -v "^${ws}|" "$NAMES_FILE" 2>/dev/null > "$tmp" || true
+if [ -n "$new" ]; then
+  printf '%s|%s\n' "$ws" "$new" >> "$tmp"
+fi
+{ grep '^#' "$tmp" 2>/dev/null || true; grep -v '^#' "$tmp" | sort -n -t'|' -k1; } > "${tmp}.s"
+mv "${tmp}.s" "$NAMES_FILE"
+rm -f "$tmp"
+
+sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$ws"

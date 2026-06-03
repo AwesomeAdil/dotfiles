@@ -58,7 +58,7 @@ inner.horizontal = 8
 inner.vertical   = 8
 outer.left       = 8
 outer.bottom     = [{ monitor.'built-in' = 4 }, 8]
-outer.top        = [{ monitor.'built-in' = 0 }, 38]
+outer.top        = [{ monitor.'built-in' = 13 }, 46]
 outer.right      = [{ monitor.'built-in' = 4 }, 8]
 
 # Main binding mode — every binding here is in docs/keymap.md.
@@ -147,6 +147,15 @@ alt-d = 'exec-and-forget /Users/dillards/dotfiles/bottom_bar/switch.sh open'
 # own floating window, pick + enter swaps the whole desktop, esc cancels.
 # See bin/palette-picker.
 alt-t = 'exec-and-forget /Users/dillards/.local/bin/palette-picker'
+
+# Rename the focused workspace's sketchybar title (native dialog).
+# See bin/rename-workspace.
+alt-shift-t = 'exec-and-forget /Users/dillards/.local/bin/rename-workspace'
+
+# Toggle the cava audio visualizer (alt-shift-v). Switches output to the
+# Multi-Output device so cava can read system audio; flips back when off.
+# See bin/cava-toggle.
+alt-shift-v = 'exec-and-forget /Users/dillards/.local/bin/cava-toggle'
 
 # Enter resize sub-mode
 alt-r = 'mode resize'

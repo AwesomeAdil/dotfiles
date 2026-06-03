@@ -92,7 +92,7 @@ apply_sketchybar() {
   for n in "${COLOR_NAMES[@]}"; do
     sed -i '' "s|^export $n=0x.*|export $n=${!n}|" "$f"
   done
-  sed -i '' "s|^export BAR_COLOR=0x[0-9a-fA-F]*|export BAR_COLOR=0xcc${BASE#0xff}|" "$f"
+  sed -i '' "s|^export BAR_COLOR=0x[0-9a-fA-F]*|export BAR_COLOR=0xcc${SURFACE0#0xff}|" "$f"
   relabel "$f"
 }
 

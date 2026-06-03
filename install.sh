@@ -42,9 +42,25 @@ launchctl bootout   "gui/$(id -u)/local.bottom_bar" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.bottom_bar.plist" 2>/dev/null || true
 
 # Palette picker — system-wide Catppuccin swap (alt-t overlay + swap-palette skill).
-chmod +x "$DOTFILES/bin/swap-palette" "$DOTFILES/bin/palette-picker"
-link "$DOTFILES/bin/swap-palette"   "$HOME/.local/bin/swap-palette"
-link "$DOTFILES/bin/palette-picker" "$HOME/.local/bin/palette-picker"
+chmod +x "$DOTFILES/bin/swap-palette" "$DOTFILES/bin/palette-picker" "$DOTFILES/bin/rename-workspace"
+link "$DOTFILES/bin/swap-palette"      "$HOME/.local/bin/swap-palette"
+link "$DOTFILES/bin/palette-picker"    "$HOME/.local/bin/palette-picker"
+link "$DOTFILES/bin/rename-workspace"  "$HOME/.local/bin/rename-workspace"
+
+# Wi-Fi SSID helper — compiled CoreLocation/CoreWLAN bundle + LaunchAgent. macOS
+# gates the SSID behind Location permission and only unredacts it for a launchd/
+# LaunchServices-owned process, so wifi.sh reads ~/.cache/wifi-ssid (refreshed by
+# the agent). First run prompts once for Location access — click Allow. If it ever
+# breaks on a future macOS, wifi.sh falls back to an icon and you can delete
+# ~/.local/share/WifiSSID.app. See bin/build-wifi-ssid.
+chmod +x "$DOTFILES/bin/build-wifi-ssid"
+"$DOTFILES/bin/build-wifi-ssid" || echo "  (wifi-ssid helper build failed — wifi falls back to icon-only)"
+
+# cava visualizer toggle + bridge (alt-shift-v). Routes audio through the
+# Multi-Output device so cava reads system sound; see cava/config-bar.
+chmod +x "$DOTFILES/bin/cava-sketchybar" "$DOTFILES/bin/cava-toggle"
+link "$DOTFILES/bin/cava-sketchybar" "$HOME/.local/bin/cava-sketchybar"
+link "$DOTFILES/bin/cava-toggle"     "$HOME/.local/bin/cava-toggle"
 
 # Bootstrap empty secrets file if missing
 SECRETS="$HOME/.config/zsh/secrets.zsh"

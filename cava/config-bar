@@ -1,0 +1,30 @@
+# cava config for the SKETCHYBAR visualizer (separate from the TUI `config`).
+# Reads system audio from BlackHole and emits raw ascii frames on stdout, which
+# bin/cava-sketchybar maps to block glyphs. Driven by the cava-toggle keybind.
+#
+# Requires system output routed to the Multi-Output Device (headphones + BlackHole)
+# so this can see what's playing. See docs/superpowers/specs/...-modernization.
+
+[general]
+framerate = 30
+bars = 24
+# Keep the low end from dominating the little bar.
+lower_cutoff_freq = 50
+higher_cutoff_freq = 10000
+
+[input]
+method = portaudio
+source = BlackHole 2ch
+
+[output]
+method = raw
+raw_target = /dev/stdout
+data_format = ascii
+ascii_max_range = 7
+channels = mono
+bar_delimiter = 59      # ';'  (decimal ASCII)
+frame_delimiter = 10    # '\n'
+
+[smoothing]
+# Higher = smoother / less jumpy (cava default is 0.77). 0.40 read as "choppy".
+noise_reduction = 0.77

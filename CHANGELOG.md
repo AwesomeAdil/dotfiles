@@ -3,6 +3,38 @@
 Tag previous looks you liked with `git tag look/<name>`. Revert with
 `git checkout look/<name> -- .` then `./install.sh`.
 
+## 2026-06-03 — sketchybar modernization (titles, widgets, cava, wifi name)
+
+Big restyle + features for the top bar. Event-driven / slow-poll, so idle stays
+near-flat. Every accent is semantic, so the whole bar follows `swap-palette`.
+
+**Look**
+- Segmented dark pills per item (CRUST) on a translucent SURFACE0 gray bar;
+  taller bar (38px); blur off. `bin/swap-palette` now paints the bar
+  `0xcc<surface0>` so pill contrast survives theme swaps.
+- New `sketchybar/settings.sh` (shared dimensions/animation); `colors.sh` gained
+  semantic accent vars (TITLE/WIFI/VOLUME/MEDIA/PILL_BG) that follow the palette.
+
+**Workspace titles** — centered accent pill naming the focused workspace; rename
+on the fly with `alt-shift-t` or by clicking it (`bin/rename-workspace`). Names
+persist in `sketchybar/workspace_names`.
+
+**Widgets** — volume (click-mute, scroll), wifi, battery (self-refreshes every
+2 min). Dropped the redundant front-app pill; merged clock + pomodoro into one.
+
+**Wifi network name** — `bin/wifi-ssid.swift` + `bin/build-wifi-ssid`: a signed
+CoreLocation/CoreWLAN `.app` run by a LaunchAgent (macOS only unredacts the SSID
+for a launchd-owned process), caching to `~/.cache/wifi-ssid`. Degrades to a
+connected icon if a future macOS breaks it. See `docs/wifi-ssid-helper.md`.
+
+**cava in the bar** — `alt-shift-v` toggles a visualizer: routes output to the
+Multi-Output device, runs cava (raw → Braille center-mirror waveform) via a
+launchd bridge, restores output + volume keys when off. Files: `bin/cava-toggle`,
+`bin/cava-sketchybar`, `cava/config-bar`.
+
+Spec: `docs/superpowers/specs/2026-06-02-sketchybar-modernization-design.md`
+Plan: `docs/superpowers/plans/2026-06-02-sketchybar-modern-phase1.md`
+
 ## 2026-05-18 — AeroSpace multi-monitor keybinds
 - `ctrl-alt-←/→` → `focus-monitor --wrap-around prev/next`
 - `ctrl-alt-shift-←/→` → `move-node-to-monitor --wrap-around prev/next`

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -eu
+# Toggle the cava visualizer "mode":
+#   ON  → remember current output, switch to the Multi-Output device (so cava can
+#         read system audio), show the bar item, start the cava→glyph bridge.
+#   OFF → stop the bridge, restore the previous output (volume keys work again),
+#         hide the bar item.
+#
+# The bridge runs under launchd (a LaunchAgent), NOT as a child of this script.
+# aerospace's `exec-and-forget` reaps backgrounded children when the keybind
+# script returns, so a plain `&` bridge dies instantly; launchd owns it instead.
+# Bound to alt-shift-v in aerospace.toml.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+
+MULTI="Multi-Output Device"
+FALLBACK="MacBook Air Speakers"          # only if the saved device is gone
+STATE="/tmp/sketchybar_cava_on"          # holds the previous output device name
+LABEL="com.adil.cava-bar"
+DOMAIN="gui/$(id -u)"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+BRIDGE="$DOTFILES/bin/cava-sketchybar"
+
+ensure_agent() {
+  if [ ! -f "$PLIST" ]; then
+    mkdir -p "$HOME/Library/LaunchAgents"
+    cat > "$PLIST" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key><array><string>$BRIDGE</string></array>
+  <key>RunAtLoad</key><false/>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+</dict>
+</plist>
+PL
+  fi
+  launchctl bootstrap "$DOMAIN" "$PLIST" 2>/dev/null || true   # no-op if already loaded
+}
+
+if [ -f "$STATE" ]; then
+  # --- turn OFF ---
+  launchctl kill TERM "$DOMAIN/$LABEL" 2>/dev/null || true
+  pkill -f "$BRIDGE"          2>/dev/null || true
+  pkill -f "cava/config-bar"  2>/dev/null || true
+  prev="$(cat "$STATE")"; rm -f "$STATE"
+  SwitchAudioSource -t output -s "$prev" >/dev/null 2>&1 \
+    || SwitchAudioSource -t output -s "$FALLBACK" >/dev/null 2>&1 || true
+  sketchybar --set cava drawing=off label="" 2>/dev/null || true
+else
+  # --- turn ON ---
+  cur="$(SwitchAudioSource -c -t output 2>/dev/null || echo "$FALLBACK")"
+  [ "$cur" = "$MULTI" ] && cur="$FALLBACK"     # never "restore" back to multi-out
+  printf '%s' "$cur" > "$STATE"
+  SwitchAudioSource -t output -s "$MULTI" >/dev/null 2>&1 || true
+  sketchybar --set cava drawing=on 2>/dev/null || true
+  ensure_agent
+  launchctl kickstart -k "$DOMAIN/$LABEL" 2>/dev/null || true   # fresh stream each time
+fi

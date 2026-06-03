@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 
 # Minimal, event-driven sketchybar config.
-# Catppuccin Mocha. No polling scripts.
+# Nord. No polling scripts.
 # Spec: ~/dotfiles/docs/superpowers/specs/2026-05-15-status-bar-design.md
 
 source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/settings.sh"
 
 PLUGIN_DIR="$CONFIG_DIR/plugins"
-FONT="JetBrainsMono Nerd Font"
 
 # ---- bar ---------------------------------------------------------------------
 sketchybar --bar \
   position=top \
-  height=30 \
-  blur_radius=30 \
-  color=0xcc1e1e2e \
+  height=38 \
+  blur_radius=0 \
+  color=$BAR_COLOR \
   padding_left=8 \
   padding_right=8 \
   margin=0 \
@@ -34,10 +34,12 @@ sketchybar --default \
   label.color=$LABEL_COLOR \
   label.padding_left=4 \
   label.padding_right=6 \
-  background.color=$ITEM_BG_COLOR \
-  background.corner_radius=10 \
-  background.height=22 \
-  background.drawing=off
+  background.color=$PILL_BG \
+  background.corner_radius=11 \
+  background.height=26 \
+  background.drawing=on \
+  padding_left=3 \
+  padding_right=3
 
 # ---- spaces (left) -----------------------------------------------------------
 # AeroSpace-driven: 9 persistent workspaces, painted with glyph icons of the
@@ -57,8 +59,8 @@ for sid in 1 2 3 4 5 6 7 8 9; do
                    label.padding_right=10 \
                    label.y_offset=-1 \
                    background.drawing=on \
-                   background.corner_radius=10 \
-                   background.height=22 \
+                   background.corner_radius=11 \
+                   background.height=26 \
                    background.color=$INACTIVE_SPACE_BG \
                    icon.color=$INACTIVE_SPACE_FG \
                    click_script="aerospace workspace $sid"
@@ -76,37 +78,123 @@ sketchybar --add item spaces_dummy left \
                  script="$PLUGIN_DIR/spaces.sh" \
            --subscribe spaces_dummy aerospace_workspace_change front_app_switched
 
-# ---- front app (left) --------------------------------------------------------
-sketchybar --add item front_app left \
-           --set front_app \
-                 script="$PLUGIN_DIR/front_app.sh" \
-                 icon.font="sketchybar-app-font:Regular:16.0" \
-                 icon.padding_left=10 \
-                 icon.padding_right=4 \
-                 label.padding_left=4 \
-                 label.padding_right=10 \
-                 background.drawing=on \
-                 background.color=$SURFACE0 \
-           --subscribe front_app front_app_switched
+# ---- workspace title (center) ------------------------------------------------
+# Label painted by spaces.sh on each aerospace_workspace_change (one pass).
+# Click the title to rename the focused workspace (alt-shift-t does the same).
+sketchybar --add item workspace_title center \
+           --set workspace_title \
+                 icon.drawing=off \
+                 label.font="$FONT:Bold:14.0" \
+                 label.color=$CRUST \
+                 background.color=$TITLE_COLOR \
+                 label.padding_left=12 \
+                 label.padding_right=12 \
+                 label="Workspace 1" \
+                 click_script="$HOME/.local/bin/rename-workspace"
 
-# ---- clock (right) -----------------------------------------------------------
+# ---- clock (right, far edge) -------------------------------------------------
+# Added first among right items so it anchors the far-right edge (sketchybar
+# places `right` items right-to-left in add order). Shares one pill with the
+# pomodoro via clock_bracket, so its own background is off.
 sketchybar --add item clock right \
            --set clock \
                  update_freq=60 \
                  script="$PLUGIN_DIR/clock.sh" \
                  icon.drawing=off \
-                 label.padding_left=8 \
-                 label.padding_right=8
+                 background.drawing=off \
+                 padding_left=0 \
+                 label.padding_left=3 \
+                 label.padding_right=7
+
+# ---- pomodoro (right) --------------------------------------------------------
+# Click to start a 25m timer; click again to cancel. Label counts down,
+# turns red and counts up when overrun. update_freq=1 only ticks while
+# the bar is visible (default updates=when_shown), and the script no-ops
+# instantly when idle, so the cost is negligible.
+sketchybar --add item pomodoro right \
+           --set pomodoro \
+                 update_freq=1 \
+                 script="$PLUGIN_DIR/pomodoro.sh" \
+                 click_script="$PLUGIN_DIR/pomodoro.sh" \
+                 icon=󱎫 \
+                 icon.color=$SUBTEXT0 \
+                 background.drawing=off \
+                 padding_right=0 \
+                 icon.padding_left=6 \
+                 icon.padding_right=1 \
+                 label.padding_left=2 \
+                 label.padding_right=0
+
+# ---- clock + pomodoro share one pill -----------------------------------------
+# A bracket draws a single rounded pill spanning the pomodoro + clock (their own
+# backgrounds are off above), so they read as one combined widget.
+sketchybar --add bracket clock_bracket pomodoro clock \
+           --set clock_bracket \
+                 background.drawing=on \
+                 background.color=$PILL_BG \
+                 background.corner_radius=11 \
+                 background.height=26 \
+                 click_script="$PLUGIN_DIR/pomodoro.sh"
 
 # ---- battery (right) ---------------------------------------------------------
 sketchybar --add item battery right \
            --set battery \
+                 update_freq=120 \
                  script="$PLUGIN_DIR/battery.sh" \
                  icon.padding_left=8 \
                  label.padding_right=8 \
            --subscribe battery power_source_change system_woke
 
+# ---- volume (right) ----------------------------------------------------------
+sketchybar --add item volume right \
+           --set volume \
+                 update_freq=3 \
+                 script="$PLUGIN_DIR/volume.sh" \
+                 icon.color=$VOLUME_COLOR \
+                 icon.padding_left=8 \
+                 label.padding_right=8 \
+           --subscribe volume mouse.clicked mouse.scrolled
+
+# ---- wifi (right) ------------------------------------------------------------
+sketchybar --add item wifi right \
+           --set wifi \
+                 update_freq=15 \
+                 script="$PLUGIN_DIR/wifi.sh" \
+                 icon.color=$WIFI_COLOR \
+                 icon.padding_left=8 \
+                 icon.padding_right=4 \
+                 label.padding_left=0 \
+                 label.padding_right=8 \
+           --subscribe wifi system_woke
+
+# ---- cava visualizer (right, closest to center) ------------------------------
+# Hidden until the alt-shift-v toggle (bin/cava-toggle) turns it on and routes
+# audio through the Multi-Output device. bin/cava-sketchybar fills the label with
+# block glyphs while it runs. Added last among right items → sits leftmost.
+sketchybar --add item cava right \
+           --set cava \
+                 drawing=off \
+                 width=128 \
+                 align=center \
+                 icon=󰋋 \
+                 icon.color=$MEDIA_COLOR \
+                 icon.font="$FONT:Bold:13.0" \
+                 icon.padding_left=10 \
+                 icon.padding_right=12 \
+                 label.font="$FONT:Regular:11.0" \
+                 label.color=$MEDIA_COLOR \
+                 label.y_offset=2 \
+                 label.padding_left=0 \
+                 label.padding_right=8
+
+# Keep the visualizer visible (and re-themed) across reloads: an alt-t theme swap
+# runs `sketchybar --reload`, which recreates this item as drawing=off. If cava is
+# currently toggled on, re-show it so the new accent color takes effect live.
+[ -f /tmp/sketchybar_cava_on ] && sketchybar --set cava drawing=on
+
 # ---- finalize ----------------------------------------------------------------
 sketchybar --update
+# Paint spaces + title immediately on load (don't wait for the first switch).
+sketchybar --trigger aerospace_workspace_change
 
-echo "sketchybar minimal config loaded"
+echo "sketchybar config loaded"
