@@ -13,6 +13,9 @@
 # oh-my-claudecode session state (per-session, not version-controlled)
 .omc/
 
+# superpowers brainstorm session state (mockups, per-session)
+.superpowers/
+
 # Editor swap files
 *.swp
 *.swo
