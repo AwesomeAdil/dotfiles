@@ -28,6 +28,13 @@ apply() {  # $1 value
   echo "$v"
 }
 
+step() {  # $1 = direction (+1/-1), $2 = step size
+  local cur new
+  cur="$(current)"
+  new="$(awk -v c="$cur" -v d="$1" -v s="${2:-$STEP_DEFAULT}" 'BEGIN{printf "%.2f", c + d*s}')"
+  apply "$new"
+}
+
 usage() {
   cat >&2 <<EOF
 usage: set-opacity <0..1>      set Ghostty background-opacity
@@ -40,6 +47,8 @@ EOF
 main() {
   case "${1:-}" in
     --current) current ;;
+    --up)      shift; step 1 "${1:-$STEP_DEFAULT}" ;;
+    --down)    shift; step -1 "${1:-$STEP_DEFAULT}" ;;
     -h|--help|"") usage ;;
     --*)       echo "set-opacity: unknown option '$1'" >&2; usage; exit 1 ;;
     *)         apply "$1" ;;
