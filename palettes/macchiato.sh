@@ -4,7 +4,7 @@
 
 GHOSTTY_THEME="Catppuccin Macchiato"
 STARSHIP_PALETTE="catppuccin_macchiato"
-VARIANT_LABEL="Macchiato"
+VARIANT_LABEL="Catppuccin Macchiato"
 
 ROSEWATER=0xfff4dbd6
 FLAMINGO=0xfff0c6c6

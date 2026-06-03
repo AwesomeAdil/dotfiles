@@ -1,7 +1,7 @@
 # Catppuccin Mocha — palette data (single source of truth).
 GHOSTTY_THEME="Catppuccin Mocha"
 STARSHIP_PALETTE="catppuccin_mocha"
-VARIANT_LABEL="Mocha"
+VARIANT_LABEL="Catppuccin Mocha"
 
 ROSEWATER=0xfff5e0dc
 FLAMINGO=0xfff2cdcd

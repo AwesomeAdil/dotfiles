@@ -4,7 +4,7 @@
 
 GHOSTTY_THEME="Catppuccin Latte"
 STARSHIP_PALETTE="catppuccin_latte"
-VARIANT_LABEL="Latte"
+VARIANT_LABEL="Catppuccin Latte"
 
 ROSEWATER=0xffdc8a78
 FLAMINGO=0xffdd7878

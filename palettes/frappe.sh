@@ -4,7 +4,7 @@
 
 GHOSTTY_THEME="Catppuccin Frappe"
 STARSHIP_PALETTE="catppuccin_frappe"
-VARIANT_LABEL="Frappé"
+VARIANT_LABEL="Catppuccin Frappé"
 
 ROSEWATER=0xfff2d5cf
 FLAMINGO=0xffeebebe
