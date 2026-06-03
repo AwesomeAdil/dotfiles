@@ -5,8 +5,8 @@ setup() {
   SUT="$REPO/bin/swap-palette"
 }
 
-@test "all four palette data files exist and define the key vars" {
-  for v in latte frappe macchiato mocha; do
+@test "all eight palette data files exist and define the key vars" {
+  for v in frappe gruvbox latte macchiato mocha nord rose-pine tokyo-night; do
     f="$REPO/palettes/$v.sh"
     [ -f "$f" ]
     ( . "$f"
@@ -25,13 +25,17 @@ setup() {
   ( . "$REPO/palettes/mocha.sh";     [ "$MAUVE" = "0xffcba6f7" ] && [ "$BASE" = "0xff1e1e2e" ] )
 }
 
-@test "--list emits the four variants in glob (alphabetical) order" {
+@test "--list emits all eight variants in glob (alphabetical) order" {
   run "$SUT" --list
   [ "$status" -eq 0 ]
   [ "${lines[0]}" = "frappe" ]
-  [ "${lines[1]}" = "latte" ]
-  [ "${lines[2]}" = "macchiato" ]
-  [ "${lines[3]}" = "mocha" ]
+  [ "${lines[1]}" = "gruvbox" ]
+  [ "${lines[2]}" = "latte" ]
+  [ "${lines[3]}" = "macchiato" ]
+  [ "${lines[4]}" = "mocha" ]
+  [ "${lines[5]}" = "nord" ]
+  [ "${lines[6]}" = "rose-pine" ]
+  [ "${lines[7]}" = "tokyo-night" ]
 }
 
 @test "--current reads the variant from ghostty config line 1" {
@@ -100,6 +104,34 @@ make_fixture() {
   make_fixture            # sets PALETTE_RELOAD=0
   run "$SUT" mocha        # would otherwise call sketchybar/pkill/kill
   [ "$status" -eq 0 ]     # succeeds with no external processes touched
+}
+
+@test "foreign-palette parity: swap to tokyo-night sets correct values everywhere" {
+  make_fixture
+  run "$SUT" tokyo-night
+  [ "$status" -eq 0 ]
+
+  # ghostty line 1
+  [ "$(sed -n '1p' "$DOTFILES/ghostty/config")" = 'theme = "TokyoNight Night"' ]
+
+  # sketchybar colors — MAUVE and BASE
+  grep -qx 'export MAUVE=0xffbb9af7' "$DOTFILES/sketchybar/colors.sh"
+  grep -qx 'export BASE=0xff1a1b26'  "$DOTFILES/sketchybar/colors.sh"
+
+  # starship palette name, block header, and exactly one [palettes.] block
+  grep -qx "palette = 'tokyo_night'"      "$DOTFILES/starship/starship.toml"
+  grep -q  '^\[palettes\.tokyo_night\]'   "$DOTFILES/starship/starship.toml"
+  local count
+  count="$(grep -c '^\[palettes\.' "$DOTFILES/starship/starship.toml" || true)"
+  [ "$count" -eq 1 ]
+
+  # borders accent — tokyo-night BORDER_ACCENT=MAUVE → 0xffbb9af7
+  grep -q 'active_color=0xffbb9af7' "$DOTFILES/borders/bordersrc"
+
+  # no stranded "Catppuccin" text in any of the three files
+  [ "$(grep -c 'Catppuccin' "$DOTFILES/sketchybar/colors.sh"   || true)" -eq 0 ]
+  [ "$(grep -c 'Catppuccin' "$DOTFILES/starship/starship.toml" || true)" -eq 0 ]
+  [ "$(grep -c 'Catppuccin' "$DOTFILES/borders/bordersrc"      || true)" -eq 0 ]
 }
 
 @test "relabel: swapping macchiato→mocha rewrites old label to new in comments" {
