@@ -40,16 +40,16 @@ monstercat = 1.0
 # gravity: how fast bars fall after a peak. Lower = slower fall = calmer
 gravity = 60
 
-# Nord purple-heavy gradient (blue base → lavender → mauve → pink)
+# Gruvbox purple-heavy gradient (blue base → lavender → mauve → pink)
 # Mauve dominates the upper half to match sketchybar/borders focus color.
 [color]
 background = default
 foreground = default
 gradient = 1
 gradient_count = 6
-gradient_color_1 = '#5e81ac'
-gradient_color_2 = '#81a1c1'
-gradient_color_3 = '#8fbcbb'
-gradient_color_4 = '#88c0d0'
-gradient_color_5 = '#b48ead'
-gradient_color_6 = '#5e81ac'
+gradient_color_1 = '#fabd2f'
+gradient_color_2 = '#fe8019'
+gradient_color_3 = '#fb4934'
+gradient_color_4 = '#cc241d'
+gradient_color_5 = '#fe8019'
+gradient_color_6 = '#fabd2f'

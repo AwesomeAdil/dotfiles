@@ -15,7 +15,7 @@ $character"""
 
 right_format = """$cmd_duration$python$time"""
 
-palette = 'nord'
+palette = 'gruvbox'
 
 # ─── Prompt arrow (magenta/mauve on success, red on error) ───────────────
 [character]
@@ -99,31 +99,31 @@ style = "subtext1"
 format = '[$time]($style)'
 time_format = "%H:%M"
 
-# ─── Nord palette ────────────────────────────────────────
-[palettes.nord]
-rosewater = "#d08770"
-flamingo = "#d08770"
-pink = "#b48ead"
-mauve = "#b48ead"
-red = "#bf616a"
-maroon = "#bf616a"
-peach = "#d08770"
-yellow = "#ebcb8b"
-green = "#a3be8c"
-teal = "#8fbcbb"
-sky = "#88c0d0"
-sapphire = "#81a1c1"
-blue = "#5e81ac"
-lavender = "#81a1c1"
-text = "#eceff4"
-subtext1 = "#e5e9f0"
-subtext0 = "#d8dee9"
-overlay2 = "#aeb5c3"
-overlay1 = "#8b93a3"
-overlay0 = "#687183"
-surface2 = "#4c566a"
-surface1 = "#434c5e"
-surface0 = "#3b4252"
-base = "#2e3440"
-mantle = "#252a33"
-crust = "#1c1f26"
+# ─── Gruvbox palette ────────────────────────────────────────
+[palettes.gruvbox]
+rosewater = "#d3869b"
+flamingo = "#fb4934"
+pink = "#d3869b"
+mauve = "#d3869b"
+red = "#fb4934"
+maroon = "#cc241d"
+peach = "#fe8019"
+yellow = "#fabd2f"
+green = "#b8bb26"
+teal = "#8ec07c"
+sky = "#83a598"
+sapphire = "#83a598"
+blue = "#83a598"
+lavender = "#83a598"
+text = "#fbf1c7"
+subtext1 = "#ebdbb2"
+subtext0 = "#d5c4a1"
+overlay2 = "#bdae93"
+overlay1 = "#a89984"
+overlay0 = "#928374"
+surface2 = "#7c6f64"
+surface1 = "#504945"
+surface0 = "#3c3836"
+base = "#282828"
+mantle = "#222424"
+crust = "#1d2021"

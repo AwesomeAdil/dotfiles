@@ -1,38 +1,38 @@
 #!/usr/bin/env bash
 
-# Nord palette (matches Ghostty terminal theme).
+# Gruvbox palette (matches Ghostty terminal theme).
 # https://github.com/catppuccin/catppuccin
 
-export ROSEWATER=0xffd08770
-export FLAMINGO=0xffd08770
-export PINK=0xffb48ead
-export MAUVE=0xffb48ead
-export RED=0xffbf616a
-export MAROON=0xffbf616a
-export PEACH=0xffd08770
-export YELLOW=0xffebcb8b
-export GREEN=0xffa3be8c
-export TEAL=0xff8fbcbb
-export SKY=0xff88c0d0
-export SAPPHIRE=0xff81a1c1
-export BLUE=0xff5e81ac
-export LAVENDER=0xff81a1c1
+export ROSEWATER=0xffd3869b
+export FLAMINGO=0xfffb4934
+export PINK=0xffd3869b
+export MAUVE=0xffd3869b
+export RED=0xfffb4934
+export MAROON=0xffcc241d
+export PEACH=0xfffe8019
+export YELLOW=0xfffabd2f
+export GREEN=0xffb8bb26
+export TEAL=0xff8ec07c
+export SKY=0xff83a598
+export SAPPHIRE=0xff83a598
+export BLUE=0xff83a598
+export LAVENDER=0xff83a598
 
-export TEXT=0xffeceff4
-export SUBTEXT1=0xffe5e9f0
-export SUBTEXT0=0xffd8dee9
-export OVERLAY2=0xffaeb5c3
-export OVERLAY1=0xff8b93a3
-export OVERLAY0=0xff687183
-export SURFACE2=0xff4c566a
-export SURFACE1=0xff434c5e
-export SURFACE0=0xff3b4252
-export BASE=0xff2e3440
-export MANTLE=0xff252a33
-export CRUST=0xff1c1f26
+export TEXT=0xfffbf1c7
+export SUBTEXT1=0xffebdbb2
+export SUBTEXT0=0xffd5c4a1
+export OVERLAY2=0xffbdae93
+export OVERLAY1=0xffa89984
+export OVERLAY0=0xff928374
+export SURFACE2=0xff7c6f64
+export SURFACE1=0xff504945
+export SURFACE0=0xff3c3836
+export BASE=0xff282828
+export MANTLE=0xff222424
+export CRUST=0xff1d2021
 
 # Translucent variants (matches Ghostty's ~80% opacity).
-export BAR_COLOR=0xcc3b4252            # SURFACE0 gray @ 80% — lighter than CRUST pills (contrast)
+export BAR_COLOR=0xcc3c3836            # SURFACE0 gray @ 80% — lighter than CRUST pills (contrast)
 export BAR_BORDER_COLOR=0x00000000     # no border
 
 # Semantic

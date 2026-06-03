@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Minimal, event-driven sketchybar config.
-# Nord. No polling scripts.
+# Gruvbox. No polling scripts.
 # Spec: ~/dotfiles/docs/superpowers/specs/2026-05-15-status-bar-design.md
 
 source "$CONFIG_DIR/colors.sh"
