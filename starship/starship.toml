@@ -7,6 +7,7 @@
 # Inspired by florideanstarch/dotfiles (Powerlevel10k Pure preset).
 
 format = """
+${custom.workspace}\
 $directory\
 $git_branch\
 $git_status\
@@ -14,7 +15,7 @@ $character"""
 
 right_format = """$cmd_duration$python$time"""
 
-palette = 'catppuccin_macchiato'
+palette = 'nord'
 
 # ─── Prompt arrow (magenta/mauve on success, red on error) ───────────────
 [character]
@@ -22,13 +23,41 @@ success_symbol = ' [❯](bold mauve) '
 error_symbol = ' [❯](bold red) '
 vimcmd_symbol = ' [❮](bold mauve) '
 
-# ─── Directory (full path, truncated to last 3 dirs if deeper) ──────────
+# ─── Workspace (parent of outermost git repo) ────────────────────────────
+# Renders dimmed blue text BEFORE the directory when inside any git repo,
+# e.g. `opentug` when cwd is somewhere under ~/Documents/dev/opentug/ATDS.
+# Walks up through submodule chains via --show-superproject-working-tree
+# so the deepest submodule still surfaces the top workspace name.
+# Outputs nothing when not in a repo or when the parent is $HOME / "/".
+[custom.workspace]
+description = "Parent dir of the outermost git repo"
+command = '''
+  root=$(git rev-parse --show-toplevel 2>/dev/null) || exit
+  while super=$(git -C "$root" rev-parse --show-superproject-working-tree 2>/dev/null) && [ -n "$super" ]; do
+    root=$super
+  done
+  parent=$(dirname "$root")
+  [ "$parent" != "/" ] && [ "$parent" != "$HOME" ] && basename "$parent"
+'''
+when = "git rev-parse --is-inside-work-tree 2>/dev/null"
+style = "dimmed blue"
+# Conditional `( )` group: renders nothing when $output is empty (e.g.
+# the repo lives directly in $HOME), so we don't leave a stray leading space.
+format = "([$output ]($style))"
+shell = ["bash", "--noprofile", "--norc"]
+
+# ─── Directory ───────────────────────────────────────────────────────────
+# In a git repo:   <workspace> <REPO> …/<cwd-tail-N>
+#                  ^ from custom.workspace above   ^ bold mauve, then blue
+# Not in a repo:   …/<last N dirs of cwd>
 [directory]
 style = "blue"
 format = "[$path]($style)"
-truncate_to_repo = false
-truncation_length = 100
-truncation_symbol = ""
+truncate_to_repo = true
+truncation_length = 2
+truncation_symbol = "…/"
+repo_root_format = "[$repo_root]($repo_root_style) [$path]($style)"
+repo_root_style = "bold mauve"
 
 # ─── Git branch ──────────────────────────────────────────────────────────
 [git_branch]
@@ -70,31 +99,31 @@ style = "subtext1"
 format = '[$time]($style)'
 time_format = "%H:%M"
 
-# ─── Catppuccin Macchiato palette ────────────────────────────────────────
-[palettes.catppuccin_macchiato]
-rosewater = "#f4dbd6"
-flamingo = "#f0c6c6"
-pink = "#f5bde6"
-mauve = "#c6a0f6"
-red = "#ed8796"
-maroon = "#ee99a0"
-peach = "#f5a97f"
-yellow = "#eed49f"
-green = "#a6da95"
-teal = "#8bd5ca"
-sky = "#91d7e3"
-sapphire = "#7dc4e4"
-blue = "#8aadf4"
-lavender = "#b7bdf8"
-text = "#cad3f5"
-subtext1 = "#b8c0e0"
-subtext0 = "#a5adcb"
-overlay2 = "#939ab7"
-overlay1 = "#8087a2"
-overlay0 = "#6e738d"
-surface2 = "#5b6078"
-surface1 = "#494d64"
-surface0 = "#363a4f"
-base = "#24273a"
-mantle = "#1e2030"
-crust = "#181926"
+# ─── Nord palette ────────────────────────────────────────
+[palettes.nord]
+rosewater = "#d08770"
+flamingo = "#d08770"
+pink = "#b48ead"
+mauve = "#b48ead"
+red = "#bf616a"
+maroon = "#bf616a"
+peach = "#d08770"
+yellow = "#ebcb8b"
+green = "#a3be8c"
+teal = "#8fbcbb"
+sky = "#88c0d0"
+sapphire = "#81a1c1"
+blue = "#5e81ac"
+lavender = "#81a1c1"
+text = "#eceff4"
+subtext1 = "#e5e9f0"
+subtext0 = "#d8dee9"
+overlay2 = "#aeb5c3"
+overlay1 = "#8b93a3"
+overlay0 = "#687183"
+surface2 = "#4c566a"
+surface1 = "#434c5e"
+surface0 = "#3b4252"
+base = "#2e3440"
+mantle = "#252a33"
+crust = "#1c1f26"

@@ -40,16 +40,16 @@ monstercat = 1.0
 # gravity: how fast bars fall after a peak. Lower = slower fall = calmer
 gravity = 60
 
-# Catppuccin Macchiato purple-heavy gradient (blue base → lavender → mauve → pink)
+# Nord purple-heavy gradient (blue base → lavender → mauve → pink)
 # Mauve dominates the upper half to match sketchybar/borders focus color.
 [color]
 background = default
 foreground = default
 gradient = 1
 gradient_count = 6
-gradient_color_1 = '#8aadf4'
-gradient_color_2 = '#b7bdf8'
-gradient_color_3 = '#c6a0f6'
-gradient_color_4 = '#c6a0f6'
-gradient_color_5 = '#f5bde6'
-gradient_color_6 = '#c6a0f6'
+gradient_color_1 = '#5e81ac'
+gradient_color_2 = '#81a1c1'
+gradient_color_3 = '#8fbcbb'
+gradient_color_4 = '#88c0d0'
+gradient_color_5 = '#b48ead'
+gradient_color_6 = '#5e81ac'

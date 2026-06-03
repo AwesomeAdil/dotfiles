@@ -1,11 +1,12 @@
-theme = "Catppuccin Macchiato"
+theme = "Nord"
 
 font-family = "JetBrainsMono Nerd Font"
-font-size = 14
+font-size = 15
 font-thicken = true
+adjust-cell-height = 10%
 
-background-opacity = 0.75
-background-blur-radius = 30
+background-opacity = 0.70
+background-blur-radius = 5
 
 macos-titlebar-style = hidden
 window-padding-x = 12
