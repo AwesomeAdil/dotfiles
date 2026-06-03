@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+PREV_FILE="$STATE_DIR/wallpaper.prev"
+OSASCRIPT="${OSASCRIPT:-osascript}"
+
+PALETTES=(latte frappe macchiato mocha tokyo-night gruvbox rose-pine nord)
+
+# --- osascript wrappers (overridable for tests) ---------------------------
+_get_picture() {
+  "$OSASCRIPT" -e 'tell application "System Events" to get picture of current desktop'
+}
+_set_picture() {  # $1 = POSIX path
+  "$OSASCRIPT" -e "tell application \"System Events\" to set picture of every desktop to \"$1\"" >/dev/null
+}
+
+# --- helpers --------------------------------------------------------------
+list() {  # $1 = optional slug
+  local root="$WALLPAPER_DIR"
+  [ -n "${1:-}" ] && root="$WALLPAPER_DIR/$1"
+  [ -d "$root" ] || return 0
+  find "$root" -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
+    2>/dev/null | sort
+}
+
+usage() {
+  cat >&2 <<EOF
+usage: set-wallpaper <path>           set the desktop wallpaper
+       set-wallpaper --current        print the current wallpaper path
+       set-wallpaper --list [slug]    list wallpapers (optionally one palette)
+       set-wallpaper --random [slug]  set a random wallpaper
+       set-wallpaper --restore        re-set the previous wallpaper
+palettes: ${PALETTES[*]}
+EOF
+}
+
+main() {
+  case "${1:-}" in
+    --list)    shift; list "${1:-}" ;;
+    -h|--help|"") usage ;;
+    --*)       echo "set-wallpaper: unknown option '$1'" >&2; usage; exit 1 ;;
+    *)         echo "set-wallpaper: not implemented yet" >&2; exit 1 ;;
+  esac
+}
+
+main "$@"
