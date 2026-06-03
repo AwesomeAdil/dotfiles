@@ -9,41 +9,54 @@ COLOR_NAMES=(ROSEWATER FLAMINGO PINK MAUVE RED MAROON PEACH YELLOW GREEN TEAL \
              SKY SAPPHIRE BLUE LAVENDER TEXT SUBTEXT1 SUBTEXT0 OVERLAY2 OVERLAY1 \
              OVERLAY0 SURFACE2 SURFACE1 SURFACE0 BASE MANTLE CRUST)
 
+# Module-level var: the old palette's display label, captured before apply_ghostty.
+PALETTE_OLD_LABEL=""
+
 # --- pure helpers ---------------------------------------------------------
 lc()  { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }   # bash 3.2: no ${x,,}
 rgb() { local v="${!1}"; printf '#%s' "${v#0xff}"; }       # NAME -> #rrggbb
 
+# Relabel: replace old display label with new one in a file (cosmetic, guarded).
+relabel() { [ -n "$PALETTE_OLD_LABEL" ] || return 0; sed -i '' "s|$PALETTE_OLD_LABEL|$VARIANT_LABEL|g" "$1"; }
+
 list_variants() {
-  local v
-  for v in latte frappe macchiato mocha; do
-    [ -f "$DOTFILES/palettes/catppuccin-$v.sh" ] && echo "$v"
+  local f
+  for f in "$DOTFILES"/palettes/*.sh; do
+    [ -e "$f" ] || continue
+    local base="${f##*/}"
+    echo "${base%.sh}"
   done
 }
 
 current_variant() {
-  local line theme v
+  local line theme f
   line="$(sed -n '1p' "$DOTFILES/ghostty/config")"
   theme="${line#theme = \"}"; theme="${theme%\"}"
-  for v in latte frappe macchiato mocha; do
-    ( . "$DOTFILES/palettes/catppuccin-$v.sh"
-      [ "$GHOSTTY_THEME" = "$theme" ] && echo "$v" ) || true
+  for f in "$DOTFILES"/palettes/*.sh; do
+    [ -e "$f" ] || continue
+    local base="${f##*/}"
+    local slug="${base%.sh}"
+    ( . "$f"
+      [ "$GHOSTTY_THEME" = "$theme" ] && echo "$slug" ) || true
   done
 }
 
 load_variant() {
-  local v="$1" f="$DOTFILES/palettes/catppuccin-$1.sh"
+  local v="$1" f="$DOTFILES/palettes/$1.sh"
   [ -f "$f" ] || { echo "swap-palette: unknown palette '$v'" >&2; exit 1; }
   # shellcheck disable=SC1090
   . "$f"
 }
 
 usage() {
-  cat >&2 <<'EOF'
+  local variants
+  variants="$(list_variants | tr '\n' ' ')"
+  cat >&2 <<EOF
 usage: swap-palette <variant>          swap the whole desktop
        swap-palette --ghostty-only <v> rewrite ghostty theme + reload (preview)
        swap-palette --list             list available variants
        swap-palette --current          print the current variant
-variants: latte frappe macchiato mocha
+variants: $variants
 EOF
 }
 
@@ -67,21 +80,20 @@ apply_sketchybar() {
     sed -i '' "s|^export $n=0x.*|export $n=${!n}|" "$f"
   done
   sed -i '' "s|^export BAR_COLOR=0x[0-9a-fA-F]*|export BAR_COLOR=0xcc${BASE#0xff}|" "$f"
-  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" "$f"
+  relabel "$f"
 }
 
 apply_sketchybarrc() {
-  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" \
-    "$DOTFILES/sketchybar/sketchybarrc"
+  relabel "$DOTFILES/sketchybar/sketchybarrc"
 }
 
 apply_starship() {
   local f="$DOTFILES/starship/starship.toml" tmp n
   sed -i '' "s|^palette = '.*'|palette = '$STARSHIP_PALETTE'|" "$f"
-  sed -i '' "s|Catppuccin [A-Z][a-zé]* palette|Catppuccin $VARIANT_LABEL palette|" "$f"
+  relabel "$f"
   # Regenerate the [palettes.*] block (assumed last block in the file).
   tmp="$(mktemp)"
-  awk '/^\[palettes\.catppuccin_/{exit} {print}' "$f" > "$tmp"
+  awk '/^\[palettes\./{exit} {print}' "$f" > "$tmp"
   echo "[palettes.$STARSHIP_PALETTE]" >> "$tmp"
   for n in "${COLOR_NAMES[@]}"; do
     printf '%s = "%s"\n' "$(lc "$n")" "$(rgb "$n")" >> "$tmp"
@@ -95,16 +107,23 @@ apply_cava() {
     name="${CAVA_GRADIENT[$((i-1))]}"
     sed -i '' "s|^gradient_color_$i = '.*'|gradient_color_$i = '$(rgb "$name")'|" "$f"
   done
-  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|" "$f"
+  relabel "$f"
 }
 
 apply_borders() {
   local f="$DOTFILES/borders/bordersrc" accent="${!BORDER_ACCENT}"
   sed -i '' "s|^\( *active_color=\)0x[0-9a-fA-F]*|\1$accent|" "$f"
-  sed -i '' "s|Catppuccin [A-Z][a-zé]*|Catppuccin $VARIANT_LABEL|g" "$f"
+  relabel "$f"
 }
 
 full_swap() {
+  load_variant "$1"
+  # Capture old label BEFORE apply_ghostty mutates the ghostty theme line.
+  local _cur
+  _cur="$(current_variant || true)"
+  PALETTE_OLD_LABEL=""
+  [ -n "$_cur" ] && PALETTE_OLD_LABEL="$( . "$DOTFILES/palettes/$_cur.sh"; printf '%s' "$VARIANT_LABEL" )"
+  # Now load the target variant (current_variant read ghostty line 1, load again is fine).
   load_variant "$1"
   apply_ghostty
   apply_sketchybar
