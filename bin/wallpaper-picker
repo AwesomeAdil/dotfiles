@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Themed launcher for the compiled wallpaper overlay. Mirrors palette-picker:
+# the ⌥W launch env is minimal, so ensure the engine (~/.local/bin) and the
+# Homebrew tools resolve, then pass the current palette's colors via env.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+
+slug="$(swap-palette --current 2>/dev/null || echo macchiato)"
+if [ -f "$DOTFILES/palettes/$slug.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$DOTFILES/palettes/$slug.sh"
+fi
+export WP_BG="${BASE#0xff}"
+export WP_SEL="${SURFACE0#0xff}"
+export WP_ACCENT="${MAUVE#0xff}"
+
+exec wallpaper-picker-bin
