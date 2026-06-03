@@ -42,6 +42,13 @@ restore() {
   _set_picture "$(cat "$PREV_FILE")"
 }
 
+random() {  # $1 = optional slug
+  local files=() f
+  while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done < <(list "${1:-}")
+  [ "${#files[@]}" -gt 0 ] || { echo "set-wallpaper: no wallpapers found" >&2; exit 1; }
+  set_wall "${files[$((RANDOM % ${#files[@]}))]}"
+}
+
 usage() {
   cat >&2 <<EOF
 usage: set-wallpaper <path>           set the desktop wallpaper
@@ -57,6 +64,7 @@ main() {
   case "${1:-}" in
     --current) current ;;
     --list)    shift; list "${1:-}" ;;
+    --random)  shift; random "${1:-}" ;;
     --restore) restore ;;
     -h|--help|"") usage ;;
     --*)       echo "set-wallpaper: unknown option '$1'" >&2; usage; exit 1 ;;

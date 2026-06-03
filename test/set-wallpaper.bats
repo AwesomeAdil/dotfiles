@@ -77,3 +77,16 @@ EOF
   grep -q "set picture of every desktop" "$OSA_LOG"
   grep -q "$OSA_CURRENT" "$OSA_LOG"
 }
+
+@test "--random <slug> sets a file from that palette folder" {
+  run "$SUT" --random nord
+  [ "$status" -eq 0 ]
+  grep -qE "nord/(snow-peak.jpg|fjord.png)" "$OSA_LOG"
+  ! grep -q "macchiato" "$OSA_LOG"
+}
+
+@test "--random errors when the folder is empty" {
+  mkdir -p "$WALLPAPER_DIR/latte"
+  run "$SUT" --random latte
+  [ "$status" -ne 0 ]
+}
