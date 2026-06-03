@@ -9,15 +9,28 @@ COLOR_NAMES=(ROSEWATER FLAMINGO PINK MAUVE RED MAROON PEACH YELLOW GREEN TEAL \
              SKY SAPPHIRE BLUE LAVENDER TEXT SUBTEXT1 SUBTEXT0 OVERLAY2 OVERLAY1 \
              OVERLAY0 SURFACE2 SURFACE1 SURFACE0 BASE MANTLE CRUST)
 
-# Module-level var: the old palette's display label, captured before apply_ghostty.
-PALETTE_OLD_LABEL=""
-
 # --- pure helpers ---------------------------------------------------------
 lc()  { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }   # bash 3.2: no ${x,,}
 rgb() { local v="${!1}"; printf '#%s' "${v#0xff}"; }       # NAME -> #rrggbb
 
-# Relabel: replace old display label with new one in a file (cosmetic, guarded).
-relabel() { [ -n "$PALETTE_OLD_LABEL" ] || return 0; sed -i '' "s|$PALETTE_OLD_LABEL|$VARIANT_LABEL|g" "$1"; }
+# List the display label of every known palette (one per line).
+all_labels() {
+  local f
+  for f in "$DOTFILES"/palettes/*.sh; do
+    [ -e "$f" ] || continue
+    ( . "$f"; printf '%s\n' "$VARIANT_LABEL" )
+  done
+}
+
+# Relabel: converge ANY known palette label (except the current one) to $VARIANT_LABEL.
+relabel() {  # $1 = file
+  local f="$1" old
+  all_labels | while IFS= read -r old; do
+    [ -n "$old" ] || continue
+    [ "$old" = "$VARIANT_LABEL" ] && continue
+    sed -i '' "s|$old|$VARIANT_LABEL|g" "$f"
+  done
+}
 
 list_variants() {
   local f
@@ -117,13 +130,6 @@ apply_borders() {
 }
 
 full_swap() {
-  load_variant "$1"
-  # Capture old label BEFORE apply_ghostty mutates the ghostty theme line.
-  local _cur
-  _cur="$(current_variant || true)"
-  PALETTE_OLD_LABEL=""
-  [ -n "$_cur" ] && PALETTE_OLD_LABEL="$( . "$DOTFILES/palettes/$_cur.sh"; printf '%s' "$VARIANT_LABEL" )"
-  # Now load the target variant (current_variant read ghostty line 1, load again is fine).
   load_variant "$1"
   apply_ghostty
   apply_sketchybar

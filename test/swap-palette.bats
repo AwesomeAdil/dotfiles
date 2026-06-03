@@ -134,6 +134,31 @@ make_fixture() {
   [ "$(grep -c 'Catppuccin' "$DOTFILES/borders/bordersrc"      || true)" -eq 0 ]
 }
 
+@test "relabel: drifted configs (mixed palette labels) are all converged by swap" {
+  make_fixture
+
+  # Create an INCONSISTENT baseline: ghostty line 1 says Macchiato,
+  # but some comment lines in other files already drifted to Mocha labels.
+  sed -i '' "1s|.*|theme = \"Catppuccin Macchiato\"|" "$DOTFILES/ghostty/config"
+  printf '# Catppuccin Mocha palette\n' >> "$DOTFILES/sketchybar/colors.sh"
+  printf '# Catppuccin Mocha palette\n' >> "$DOTFILES/borders/bordersrc"
+
+  # Swap to rose-pine — every Catppuccin label (any variant) must be gone.
+  run "$SUT" rose-pine
+  [ "$status" -eq 0 ]
+
+  local f
+  for f in "$DOTFILES/sketchybar/colors.sh" \
+            "$DOTFILES/sketchybar/sketchybarrc" \
+            "$DOTFILES/starship/starship.toml" \
+            "$DOTFILES/cava/config" \
+            "$DOTFILES/borders/bordersrc"; do
+    local count
+    count="$(grep -c 'Catppuccin' "$f" || true)"
+    [ "$count" -eq 0 ]
+  done
+}
+
 @test "relabel: swapping macchiato→mocha rewrites old label to new in comments" {
   make_fixture
 
