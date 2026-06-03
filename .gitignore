@@ -17,3 +17,12 @@
 *.swp
 *.swo
 *~
+
+# Wallpaper images live under ~/Pictures/Wallpapers (outside the repo).
+# Guard against ever committing binaries if a wallpapers/ dir is symlinked in.
+# If a tracked image is ever needed, add a negation, e.g. !docs/example.png
+wallpapers/
+*.jpg
+*.jpeg
+*.png
+*.heic
