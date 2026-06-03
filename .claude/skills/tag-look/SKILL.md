@@ -15,7 +15,9 @@ When the user wants to snapshot their current dotfiles state:
 4. Append an entry to `CHANGELOG.md` under today's date with:
    - the tag name (`look/<name>`)
    - the one-line description
-   - bullet list of notable settings (theme, font, opacity, prompt style)
+   - bullet list of notable settings (theme, font, opacity, prompt style,
+     wallpaper). Capture the wallpaper with `set-wallpaper --current`
+     (record its basename + palette folder).
 5. Commit the CHANGELOG update with message:
    `docs: changelog entry for look/<name>`
 6. Create the tag: `git tag look/<name>`
