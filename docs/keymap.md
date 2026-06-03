@@ -28,6 +28,8 @@ destructive actions.
 | Reload WM config | `alt + shift + c` | i3 convention |
 | Open app-dock switcher | `alt + d` | shows the bottom dock; then `tab`/`shift-tab` cycle, `enter` launch, `esc`/`alt-d` cancel |
 | Open palette picker | `alt + t` | native floating chooser (choose-gui); type/arrow to a palette (8: Catppuccin ×4, Tokyo Night, Gruvbox, Rosé Pine, Nord), `enter` swaps the whole desktop, `esc` cancels |
+| Open wallpaper picker | `alt + w` | themed SwiftUI thumbnail grid; arrows browse with live desktop preview, `enter` keeps, `esc` restores. Images live in `~/Pictures/Wallpapers/<palette>/` |
+| Nudge terminal transparency | `alt + [` / `alt + ]` | Ghostty opacity −/+ 0.05, live (floors at 0.30) |
 
 ## Conflicts deliberately avoided
 

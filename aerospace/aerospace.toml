@@ -157,6 +157,16 @@ alt-shift-t = 'exec-and-forget /Users/dillards/.local/bin/rename-workspace'
 # See bin/cava-toggle.
 alt-shift-v = 'exec-and-forget /Users/dillards/.local/bin/cava-toggle'
 
+# Wallpaper picker overlay (alt-w) — themed SwiftUI thumbnail grid with live
+# desktop preview. Browse with arrows, enter keeps, esc restores the original.
+# See bin/wallpaper-picker.
+alt-w = 'exec-and-forget /Users/dillards/.local/bin/wallpaper-picker'
+
+# Terminal transparency — live-nudge Ghostty opacity ±0.05 and reload (SIGUSR2).
+# See bin/set-opacity.
+alt-leftSquareBracket  = 'exec-and-forget /Users/dillards/.local/bin/set-opacity --down'
+alt-rightSquareBracket = 'exec-and-forget /Users/dillards/.local/bin/set-opacity --up'
+
 # Enter resize sub-mode
 alt-r = 'mode resize'
 
