@@ -47,6 +47,26 @@ link "$DOTFILES/bin/swap-palette"      "$HOME/.local/bin/swap-palette"
 link "$DOTFILES/bin/palette-picker"    "$HOME/.local/bin/palette-picker"
 link "$DOTFILES/bin/rename-workspace"  "$HOME/.local/bin/rename-workspace"
 
+# Wallpaper picker (⌥W) + transparency nudge keys (⌥[ / ⌥]). Engines are bash;
+# the picker overlay is a SwiftUI binary compiled from bin/wallpaper-picker.swift.
+chmod +x "$DOTFILES/bin/set-wallpaper" "$DOTFILES/bin/set-opacity" "$DOTFILES/bin/wallpaper-picker"
+link "$DOTFILES/bin/set-wallpaper"    "$HOME/.local/bin/set-wallpaper"
+link "$DOTFILES/bin/set-opacity"      "$HOME/.local/bin/set-opacity"
+link "$DOTFILES/bin/wallpaper-picker" "$HOME/.local/bin/wallpaper-picker"
+if command -v swiftc >/dev/null 2>&1; then
+  swiftc -O "$DOTFILES/bin/wallpaper-picker.swift" -o "$HOME/.local/bin/wallpaper-picker-bin" \
+    && echo "✓ compiled wallpaper-picker-bin" \
+    || echo "⚠ wallpaper-picker compile failed (picker disabled)"
+else
+  echo "⚠ swiftc not found — skipping wallpaper picker overlay"
+fi
+# Dedicated per-palette wallpaper folders (images live OUTSIDE the repo).
+WALLPAPER_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+for slug in latte frappe macchiato mocha tokyo-night gruvbox rose-pine nord; do
+  mkdir -p "$WALLPAPER_DIR/$slug"
+done
+echo "✓ wallpaper folders ready under $WALLPAPER_DIR"
+
 # Wi-Fi SSID helper — compiled CoreLocation/CoreWLAN bundle + LaunchAgent. macOS
 # gates the SSID behind Location permission and only unredacts it for a launchd/
 # LaunchServices-owned process, so wifi.sh reads ~/.cache/wifi-ssid (refreshed by
