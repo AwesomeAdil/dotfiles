@@ -7,7 +7,7 @@ setup() {
 
 @test "all four palette data files exist and define the key vars" {
   for v in latte frappe macchiato mocha; do
-    f="$REPO/palettes/catppuccin-$v.sh"
+    f="$REPO/palettes/$v.sh"
     [ -f "$f" ]
     ( . "$f"
       [ -n "$GHOSTTY_THEME" ]
@@ -21,15 +21,15 @@ setup() {
 }
 
 @test "macchiato and mocha carry known-good accent values" {
-  ( . "$REPO/palettes/catppuccin-macchiato.sh"; [ "$MAUVE" = "0xffc6a0f6" ] && [ "$BASE" = "0xff24273a" ] )
-  ( . "$REPO/palettes/catppuccin-mocha.sh";     [ "$MAUVE" = "0xffcba6f7" ] && [ "$BASE" = "0xff1e1e2e" ] )
+  ( . "$REPO/palettes/macchiato.sh"; [ "$MAUVE" = "0xffc6a0f6" ] && [ "$BASE" = "0xff24273a" ] )
+  ( . "$REPO/palettes/mocha.sh";     [ "$MAUVE" = "0xffcba6f7" ] && [ "$BASE" = "0xff1e1e2e" ] )
 }
 
-@test "--list emits the four variants light→dark" {
+@test "--list emits the four variants in glob (alphabetical) order" {
   run "$SUT" --list
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "latte" ]
-  [ "${lines[1]}" = "frappe" ]
+  [ "${lines[0]}" = "frappe" ]
+  [ "${lines[1]}" = "latte" ]
   [ "${lines[2]}" = "macchiato" ]
   [ "${lines[3]}" = "mocha" ]
 }
@@ -37,7 +37,7 @@ setup() {
 @test "--current reads the variant from ghostty config line 1" {
   export DOTFILES="$BATS_TEST_TMPDIR/df"
   mkdir -p "$DOTFILES/ghostty" "$DOTFILES/palettes"
-  cp "$REPO"/palettes/catppuccin-*.sh "$DOTFILES/palettes/"
+  cp "$REPO"/palettes/*.sh "$DOTFILES/palettes/"
   printf 'theme = "Catppuccin Mocha"\n' > "$DOTFILES/ghostty/config"
   run "$SUT" --current
   [ "$status" -eq 0 ]
@@ -59,7 +59,7 @@ make_fixture() {
   cp "$REPO/starship/starship.toml"  "$DOTFILES/starship/starship.toml"
   cp "$REPO/cava/config"             "$DOTFILES/cava/config"
   cp "$REPO/borders/bordersrc"       "$DOTFILES/borders/bordersrc"
-  cp "$REPO"/palettes/catppuccin-*.sh "$DOTFILES/palettes/"
+  cp "$REPO"/palettes/*.sh           "$DOTFILES/palettes/"
 }
 
 @test "full swap to mocha rewrites all six targets with known-good values" {
@@ -100,4 +100,36 @@ make_fixture() {
   make_fixture            # sets PALETTE_RELOAD=0
   run "$SUT" mocha        # would otherwise call sketchybar/pkill/kill
   [ "$status" -eq 0 ]     # succeeds with no external processes touched
+}
+
+@test "relabel: swapping macchiato→mocha rewrites old label to new in comments" {
+  make_fixture
+
+  # Seed the fixture configs with "Catppuccin Macchiato" in the comment lines
+  # so the relabel has something concrete to replace.
+  sed -i '' "1s|.*|theme = \"Catppuccin Macchiato\"|" "$DOTFILES/ghostty/config"
+  # Ensure colors.sh has the old label comment
+  printf '# Catppuccin Macchiato palette\n' >> "$DOTFILES/sketchybar/colors.sh"
+  printf '# Catppuccin Macchiato palette\n' >> "$DOTFILES/starship/starship.toml"
+  printf '# Catppuccin Macchiato palette\n' >> "$DOTFILES/borders/bordersrc"
+
+  run "$SUT" mocha
+  [ "$status" -eq 0 ]
+
+  # Old label must be gone
+  run grep -l 'Catppuccin Macchiato' \
+    "$DOTFILES/sketchybar/colors.sh" \
+    "$DOTFILES/starship/starship.toml" \
+    "$DOTFILES/borders/bordersrc"
+  [ "$status" -ne 0 ]   # grep exits 1 when nothing matches → no stranded old label
+
+  # New label must be present in those files
+  grep -q 'Catppuccin Mocha' "$DOTFILES/sketchybar/colors.sh"
+  grep -q 'Catppuccin Mocha' "$DOTFILES/starship/starship.toml"
+  grep -q 'Catppuccin Mocha' "$DOTFILES/borders/bordersrc"
+
+  # starship must have exactly one [palettes.] block
+  local count
+  count="$(grep -c '^\[palettes\.' "$DOTFILES/starship/starship.toml" || true)"
+  [ "$count" -eq 1 ]
 }
