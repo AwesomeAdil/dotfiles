@@ -51,6 +51,13 @@ git checkout look/initial -- .
 
 Available tags: see `git tag -l 'look/*'`. Changelog of each tag is in `CHANGELOG.md`.
 
+## Wallpapers & transparency
+
+- `⌥W` opens a themed thumbnail picker with live desktop preview; images live
+  in `~/Pictures/Wallpapers/<palette>/` (outside the repo).
+- `⌥[` / `⌥]` nudge Ghostty's transparency live.
+- Engines: `set-wallpaper`, `set-opacity` (see the `set-wallpaper` skill).
+
 ## More docs
 
 - `CLAUDE.md` — context auto-loaded by Claude Code sessions in this repo
