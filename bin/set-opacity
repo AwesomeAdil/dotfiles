@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+CONFIG="$DOTFILES/ghostty/config"
+FLOOR="0.30"
+STEP_DEFAULT="0.05"
+
+current() {
+  awk -F'=' '/^background-opacity[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2; exit}' "$CONFIG"
+}
+
+clamp() {  # $1 -> [FLOOR,1.00], 2 decimals
+  awk -v v="$1" -v lo="$FLOOR" 'BEGIN{ if(v<lo)v=lo; if(v>1)v=1; printf "%.2f", v }'
+}
+
+reload_ghostty() {
+  # ONLY SIGUSR2 — any other signal crashes Ghostty (mirrors swap-palette).
+  if pgrep -x ghostty >/dev/null 2>&1; then
+    kill -s USR2 $(pgrep -x ghostty) 2>/dev/null || true
+  fi
+}
+
+apply() {  # $1 value
+  local v; v="$(clamp "$1")"
+  sed -i '' "s|^background-opacity[[:space:]]*=.*|background-opacity = $v|" "$CONFIG"
+  reload_ghostty
+  echo "$v"
+}
+
+usage() {
+  cat >&2 <<EOF
+usage: set-opacity <0..1>      set Ghostty background-opacity
+       set-opacity --up [s]    increase by step (default $STEP_DEFAULT)
+       set-opacity --down [s]  decrease by step
+       set-opacity --current   print current opacity
+EOF
+}
+
+main() {
+  case "${1:-}" in
+    --current) current ;;
+    -h|--help|"") usage ;;
+    --*)       echo "set-opacity: unknown option '$1'" >&2; usage; exit 1 ;;
+    *)         apply "$1" ;;
+  esac
+}
+
+main "$@"
