@@ -40,7 +40,7 @@ for sid in 1 2 3 4 5 6 7 8 9; do
   fi
 done
 
-# --- center workspace title ---------------------------------------------------
+# --- workspace title ----------------------------------------------------------
 NAMES_FILE="$CONFIG_DIR/workspace_names"
 title=$(grep "^${focused}|" "$NAMES_FILE" 2>/dev/null | head -1)
 title="${title#*|}"

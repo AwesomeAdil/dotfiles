@@ -48,6 +48,23 @@ sketchybar --default \
 sketchybar --add event aerospace_workspace_change
 sketchybar --add event display_change
 
+# ---- workspace title (far left) ----------------------------------------------
+# Added before the space items so it's the LEFTMOST thing in the bar (sketchybar
+# orders `left` items left-to-right by add order). Far-left sits clear of the
+# MacBook notch on every display, so no per-display handling is needed. Label
+# painted by spaces.sh each workspace change; click it to rename the focused
+# workspace (alt-shift-t does the same).
+sketchybar --add item workspace_title left \
+           --set workspace_title \
+                 icon.drawing=off \
+                 label.font="$FONT:Bold:14.0" \
+                 label.color=$CRUST \
+                 background.color=$TITLE_COLOR \
+                 label.padding_left=12 \
+                 label.padding_right=12 \
+                 label="Workspace 1" \
+                 click_script="$HOME/.local/bin/rename-workspace"
+
 for sid in 1 2 3 4 5 6 7 8 9; do
   sketchybar --add item space.$sid left \
              --set space.$sid \
@@ -77,20 +94,6 @@ sketchybar --add item spaces_dummy left \
                  label.drawing=off \
                  script="$PLUGIN_DIR/spaces.sh" \
            --subscribe spaces_dummy aerospace_workspace_change front_app_switched
-
-# ---- workspace title (center) ------------------------------------------------
-# Label painted by spaces.sh on each aerospace_workspace_change (one pass).
-# Click the title to rename the focused workspace (alt-shift-t does the same).
-sketchybar --add item workspace_title center \
-           --set workspace_title \
-                 icon.drawing=off \
-                 label.font="$FONT:Bold:14.0" \
-                 label.color=$CRUST \
-                 background.color=$TITLE_COLOR \
-                 label.padding_left=12 \
-                 label.padding_right=12 \
-                 label="Workspace 1" \
-                 click_script="$HOME/.local/bin/rename-workspace"
 
 # ---- clock (right, far edge) -------------------------------------------------
 # Added first among right items so it anchors the far-right edge (sketchybar
