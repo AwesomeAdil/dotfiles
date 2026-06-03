@@ -27,6 +27,21 @@ list() {  # $1 = optional slug
     2>/dev/null | sort
 }
 
+current() { _get_picture; }
+
+set_wall() {  # $1 = path
+  local p="$1"
+  [ -f "$p" ] || { echo "set-wallpaper: no such file: $p" >&2; exit 1; }
+  mkdir -p "$STATE_DIR"
+  _get_picture > "$PREV_FILE" 2>/dev/null || true
+  _set_picture "$p"
+}
+
+restore() {
+  [ -f "$PREV_FILE" ] || { echo "set-wallpaper: no previous wallpaper saved" >&2; exit 1; }
+  _set_picture "$(cat "$PREV_FILE")"
+}
+
 usage() {
   cat >&2 <<EOF
 usage: set-wallpaper <path>           set the desktop wallpaper
@@ -40,10 +55,12 @@ EOF
 
 main() {
   case "${1:-}" in
+    --current) current ;;
     --list)    shift; list "${1:-}" ;;
+    --restore) restore ;;
     -h|--help|"") usage ;;
     --*)       echo "set-wallpaper: unknown option '$1'" >&2; usage; exit 1 ;;
-    *)         echo "set-wallpaper: not implemented yet" >&2; exit 1 ;;
+    *)         set_wall "$1" ;;
   esac
 }
 
