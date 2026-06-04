@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# claude-workspace-alert — surface which AeroSpace workspace a Claude Code
+# session needs you in, via a sketchybar corner dot + a sound. Invoked by
+# Claude Code hooks; reads the hook JSON on stdin, first arg is the mode:
+#
+#   pin     SessionStart      → record this session's workspace
+#   prompt  UserPromptSubmit  → refresh workspace, clear this session's alert
+#   block   Notification      → mark blocked (permission/decision), sound
+#   done    Stop              → mark turn-done (parked), soft sound
+#   end     SessionEnd        → clear this session's state
+#
+# Best-effort: a missing aerospace/sketchybar/afplay must never break the hook.
+set -u
+
+mode="${1:-}"
+
+STATE="${CLAUDE_ALERT_STATE:-$HOME/.local/state/claude}"
+AEROSPACE="${AEROSPACE:-aerospace}"
+SKETCHYBAR="${SKETCHYBAR:-sketchybar}"
+AFPLAY="${AFPLAY:-afplay}"
+SOUND_BLOCK="${CLAUDE_ALERT_SOUND_BLOCK:-/System/Library/Sounds/Submarine.aiff}"
+SOUND_DONE="${CLAUDE_ALERT_SOUND_DONE:-/System/Library/Sounds/Tink.aiff}"
+
+PIN_DIR="$STATE/pin"
+ALERT_DIR="$STATE/alert"
+
+JSON="$(cat)"
+json_str() {  # $1 = key → first matching JSON string value (UUIDs only; safe)
+  printf '%s' "$JSON" | sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1
+}
+sid="$(json_str session_id)"
+[ -n "$sid" ] || exit 0
+
+mkdir -p "$PIN_DIR" "$ALERT_DIR" 2>/dev/null || true
+
+focused_ws() { "$AEROSPACE" list-workspaces --focused 2>/dev/null; }
+repaint()    { "$SKETCHYBAR" --trigger claude_alert >/dev/null 2>&1 || true; }
+
+sound_on() {
+  local f="$STATE/sound"
+  [ -f "$f" ] && [ "$(cat "$f" 2>/dev/null)" = off ] && return 1
+  return 0
+}
+
+RESOLVED_WS=""
+write_alert() {  # $1 = block|done
+  local ws; ws="$(cat "$PIN_DIR/$sid" 2>/dev/null || true)"
+  [[ "$ws" =~ ^[1-9]$ ]] || ws="$(focused_ws)"
+  [[ "$ws" =~ ^[1-9]$ ]] || return 0
+  RESOLVED_WS="$ws"
+  printf '%s\t%s\t%s\n' "$ws" "$1" "$(date +%s)" > "$ALERT_DIR/$sid"
+}
+
+play() {  # $1 = block|done
+  sound_on || return 0
+  [ -n "$RESOLVED_WS" ] && [ "$RESOLVED_WS" = "$(focused_ws)" ] && return 0
+  case "$1" in
+    block) "$AFPLAY" "$SOUND_BLOCK" >/dev/null 2>&1 & ;;
+    done)  "$AFPLAY" -v 0.4 "$SOUND_DONE" >/dev/null 2>&1 & ;;
+  esac
+}
+
+case "$mode" in
+  pin)
+    ws="$(focused_ws)"; [[ "$ws" =~ ^[1-9]$ ]] && printf '%s' "$ws" > "$PIN_DIR/$sid" ;;
+  prompt)
+    ws="$(focused_ws)"; [[ "$ws" =~ ^[1-9]$ ]] && printf '%s' "$ws" > "$PIN_DIR/$sid"
+    rm -f "$ALERT_DIR/$sid"; repaint ;;
+  block)
+    write_alert block; play block; repaint ;;
+  done)
+    write_alert done; play done; repaint ;;
+  end)
+    rm -f "$PIN_DIR/$sid" "$ALERT_DIR/$sid"; repaint ;;
+esac
+exit 0
