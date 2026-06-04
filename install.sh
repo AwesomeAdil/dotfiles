@@ -67,6 +67,29 @@ for slug in latte frappe macchiato mocha tokyo-night gruvbox rose-pine nord; do
 done
 echo "✓ wallpaper folders ready under $WALLPAPER_DIR"
 
+# Workspace overview (⌥↑) — themed SwiftUI 3x3 grid of all 9 AeroSpace
+# workspaces painted with real app icons (bin/workspace-overview.swift), plus a
+# reversible toggle that disables native Mission Control / App Exposé (the
+# unorganized "all windows" pile) that this overview replaces.
+chmod +x "$DOTFILES/bin/workspace-overview" "$DOTFILES/bin/native-mission-control" "$DOTFILES/bin/capture-workspace"
+link "$DOTFILES/bin/workspace-overview"     "$HOME/.local/bin/workspace-overview"
+link "$DOTFILES/bin/native-mission-control" "$HOME/.local/bin/native-mission-control"
+link "$DOTFILES/bin/capture-workspace"      "$HOME/.local/bin/capture-workspace"
+if command -v swiftc >/dev/null 2>&1; then
+  swiftc -O "$DOTFILES/bin/workspace-overview.swift" -o "$HOME/.local/bin/workspace-overview-bin" \
+    && echo "✓ compiled workspace-overview-bin" \
+    || echo "⚠ workspace-overview compile failed (overview disabled)"
+else
+  echo "⚠ swiftc not found — skipping workspace overview overlay"
+fi
+# Disable the native pile once (reversible: native-mission-control --on). Skip
+# the Dock restart on re-runs where it's already off.
+if [ "$(defaults read com.apple.AppleMultitouchTrackpad TrackpadThreeFingerVertSwipeGesture 2>/dev/null)" = "0" ]; then
+  echo "✓ native Mission Control already disabled"
+else
+  "$DOTFILES/bin/native-mission-control" --off || true
+fi
+
 # Wi-Fi SSID helper — compiled CoreLocation/CoreWLAN bundle + LaunchAgent. macOS
 # gates the SSID behind Location permission and only unredacts it for a launchd/
 # LaunchServices-owned process, so wifi.sh reads ~/.cache/wifi-ssid (refreshed by

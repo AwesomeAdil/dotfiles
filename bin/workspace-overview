@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Themed launcher for the compiled workspace-overview overlay (⌥↑). Mirrors
+# bin/wallpaper-picker: the AeroSpace launch env is minimal, so ensure the
+# engine (~/.local/bin) and Homebrew tools (aerospace) resolve, then pass the
+# live palette's colors via env. The overlay paints its own floating window.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+
+# Toggle: a second ⌥↑ while the overview is open dismisses it (never stacks).
+if pgrep -x workspace-overview-bin >/dev/null 2>&1; then
+  killall workspace-overview-bin 2>/dev/null || true
+  exit 0
+fi
+
+slug="$(swap-palette --current 2>/dev/null || echo macchiato)"
+if [ -f "$DOTFILES/palettes/$slug.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$DOTFILES/palettes/$slug.sh"
+fi
+
+# Fall back to Macchiato hex if a palette var is missing (keeps set -u happy;
+# the binary also has its own defaults). Values are 0xffRRGGBB → strip to 6-hex.
+: "${BASE:=0xff24273a}"
+: "${SURFACE0:=0xff363a4f}"
+: "${MAUVE:=0xffc6a0f6}"
+: "${TEXT:=0xffcad3f5}"
+: "${OVERLAY0:=0xff6e738d}"
+export WO_BG="${BASE#0xff}"
+export WO_SEL="${SURFACE0#0xff}"
+export WO_ACCENT="${MAUVE#0xff}"
+export WO_FG="${TEXT#0xff}"
+export WO_DIM="${OVERLAY0#0xff}"
+export WO_NAMES="$DOTFILES/sketchybar/workspace_names"
+
+# Open instantly: the overlay reads cached thumbnails (each workspace is shot on
+# switch, debounced, without the overlay in frame). We deliberately do NOT run a
+# fresh screencapture here — that ~0.15s grab made pulling up the switcher lag.
+
+exec workspace-overview-bin

@@ -33,7 +33,7 @@ on-mode-changed = []
 # Tell sketchybar each time we switch workspaces.
 exec-on-workspace-change = [
   '/bin/bash', '-c',
-  '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
+  '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; /Users/dillards/.local/bin/capture-workspace "$AEROSPACE_FOCUSED_WORKSPACE" >/dev/null 2>&1 &'
 ]
 
 [key-mapping]
@@ -106,10 +106,12 @@ alt-backtick = 'workspace-back-and-forth'
 alt-s       = 'exec-and-forget /Users/dillards/dotfiles/aerospace/swap-workspaces.sh --next'
 alt-shift-s = 'exec-and-forget /Users/dillards/dotfiles/aerospace/swap-workspaces.sh --prev'
 
-# Cycle workspaces with ctrl-left / ctrl-right (replaces native Mission
-# Control Spaces shortcut so it drives AeroSpace + sketchybar instead).
-ctrl-left  = 'workspace --wrap-around prev'
-ctrl-right = 'workspace --wrap-around next'
+# Cycle workspaces with alt-left / alt-right. Moved off ctrl-arrows so those
+# can do word-jump in the terminal again (see zsh/keybindings.zsh); the native
+# macOS "Move a space" shortcuts on ctrl-arrows are disabled via
+# bin/native-mission-control so the shell actually receives them.
+alt-left  = 'workspace --wrap-around prev'
+alt-right = 'workspace --wrap-around next'
 
 # Monitors — focus prev/next, add shift to throw the focused window across.
 ctrl-alt-left        = 'focus-monitor --wrap-around prev'
@@ -161,6 +163,13 @@ alt-shift-v = 'exec-and-forget /Users/dillards/.local/bin/cava-toggle'
 # desktop preview. Browse with arrows, enter keeps, esc restores the original.
 # See bin/wallpaper-picker.
 alt-w = 'exec-and-forget /Users/dillards/.local/bin/wallpaper-picker'
+
+# Workspace overview overlay (alt-up) — themed 3x3 grid of all 9 workspaces,
+# each tile painted with the real app icons running there. Arrows move, 1-9 /
+# enter / click jump, esc closes; a second alt-up dismisses. The AeroSpace-aware
+# replacement for native Mission Control (disabled via bin/native-mission-control).
+# Mirrors the old Ctrl-Up muscle memory. See bin/workspace-overview.
+alt-up = 'exec-and-forget /Users/dillards/.local/bin/workspace-overview'
 
 # Terminal transparency — live-nudge Ghostty opacity ±0.05 and reload (SIGUSR2).
 # See bin/set-opacity.

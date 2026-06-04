@@ -14,6 +14,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Focus workspace N | ⌥1 … ⌥9 |
 | Move window to workspace N | ⌥⇧1 … ⌥⇧9 |
 | Previous workspace | ⌥` (backtick) |
+| Cycle workspace prev/next | ⌥← / ⌥→ (wraps 1↔9) |
 | Focus monitor prev/next | ⌃⌥← / ⌃⌥→ |
 | Throw window to monitor prev/next | ⌃⌥⇧← / ⌃⌥⇧→ |
 | Fullscreen | ⌥F |
@@ -29,17 +30,19 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | App-dock switcher | ⌥D → Tab/⇧Tab cycle · ⏎ launch · Esc cancel |
 | Palette picker | ⌥T → type/↑↓ pick (8 palettes) · ⏎ swap all · Esc cancel |
 | Wallpaper picker | ⌥W → ←↑↓→ browse (live preview) · ⏎ keep · Esc restore |
+| Workspace overview | ⌥↑ → ←↑↓→ move · 1–9/⏎/click jump · Esc close (⌥↑ again toggles) |
 | Terminal transparency | ⌥[ more opaque · ⌥] more transparent (live) |
 
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
 stacked sub-container. ⌥⇧R if it ever goes weird.
 
-**First-run system tweak (once per Mac):** AeroSpace binds `ctrl-←` / `ctrl-→`
-to cycle workspaces, but macOS Mission Control claims those keys by default
-and intercepts them before AeroSpace sees them. Disable in:
-`System Settings → Keyboard → Keyboard Shortcuts → Mission Control →
-uncheck "Move left a space" and "Move right a space"`.
+**Spaces & Mission Control:** AeroSpace cycles workspaces on `⌥←` / `⌥→`, and
+the `⌥↑` overview replaces Mission Control. The native macOS bits that never
+reflected AeroSpace — Mission Control (`⌃↑`), App Exposé, "Move a space"
+(`⌃←/→`), and the 3-finger vertical swipe — are auto-disabled by `install.sh`
+(`native-mission-control --off`), which frees `⌃←/→` for shell word-jump.
+Reverse anytime with `native-mission-control --on`.
 
 ## When Claude Code's TUI looks corrupted (after a window resize)
 Caused by SIGWINCH (terminal size change) mid-render. Try in order:
@@ -75,7 +78,7 @@ Workspace switches send one clean resize event that TUIs handle fine.)
 ## Command-line editing (zsh, with macos-option-as-alt = true)
 | Action | Shortcut |
 |---|---|
-| Jump word left / right | ⌥← / ⌥→ |
+| Jump word left / right | ⌃← / ⌃→ |
 | Delete word backward | ⌥⌫ |
 | Jump to start / end of line | ⌃A / ⌃E |
 | Delete to end of line | ⌃K |

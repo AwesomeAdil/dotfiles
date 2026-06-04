@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Toggle native macOS Mission Control / App Exposé — the "all windows in one
+# unorganized pile" view that never reflected AeroSpace workspaces anyway.
+# Replaced by the alt-up workspace overview (bin/workspace-overview).
+#
+#   native-mission-control --off   disable (keyboard shortcuts + 3-finger swipe)
+#   native-mission-control --on    restore macOS defaults
+#
+# Fully reversible. Run by install.sh once with --off. The symbolic-hotkey IDs
+# were verified against the live plist (32 = Mission Control / Ctrl-Up keycode
+# 126; 33 = Application Windows / Ctrl-Down keycode 125).
+
+usage() { echo "usage: native-mission-control --off | --on" >&2; exit 1; }
+
+# Write one symbolic hotkey: id, keycode, enabled(true|false).
+hotkey() {
+  local id="$1" code="$2" en="$3"
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" "
+    <dict>
+      <key>enabled</key><$en/>
+      <key>value</key><dict>
+        <key>type</key><string>standard</string>
+        <key>parameters</key>
+        <array><integer>65535</integer><integer>$code</integer><integer>8650752</integer></array>
+      </dict>
+    </dict>"
+}
+
+# 3-finger vertical swipe (up = Mission Control, down = App Exposé): 0 off, 2 on.
+swipe() {
+  defaults write com.apple.AppleMultitouchTrackpad \
+    TrackpadThreeFingerVertSwipeGesture -int "$1" 2>/dev/null || true
+  defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad \
+    TrackpadThreeFingerVertSwipeGesture -int "$1" 2>/dev/null || true
+}
+
+apply() {
+  # Reload symbolic hotkeys without a logout, then restart Dock for the gesture.
+  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u \
+    2>/dev/null || true
+  killall Dock 2>/dev/null || true
+}
+
+case "${1:-}" in
+  --off)
+    hotkey 32 126 false   # Mission Control  (Ctrl-Up)
+    hotkey 33 125 false   # Application Windows / App Exposé  (Ctrl-Down)
+    hotkey 79 123 false   # Move left a space  (Ctrl-Left)  — frees it for the shell
+    hotkey 81 124 false   # Move right a space (Ctrl-Right) — frees it for the shell
+    swipe 0
+    apply
+    echo "✓ native Mission Control / App Exposé / space-switch disabled (keyboard + 3-finger swipe)"
+    echo "  reverse with: native-mission-control --on"
+    ;;
+  --on)
+    hotkey 32 126 true
+    hotkey 33 125 true
+    hotkey 79 123 true
+    hotkey 81 124 true
+    swipe 2
+    apply
+    echo "✓ native Mission Control / App Exposé / space-switch restored to macOS defaults"
+    ;;
+  *) usage ;;
+esac

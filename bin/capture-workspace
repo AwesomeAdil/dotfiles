@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Screenshot the focused AeroSpace workspace into the overview cache
+# (~/.cache/workspace-overview/<N>.png), which bin/workspace-overview draws as
+# the tile's preview (falling back to app icons when no shot exists).
+#
+#   capture-workspace [N] [--now]
+#     N       workspace number (default: the currently-focused one)
+#     --now   skip the settle delay (used when capturing the already-drawn
+#             current workspace right before the overview opens)
+#
+# Fired backgrounded by exec-on-workspace-change on every switch. Needs macOS
+# Screen Recording permission for AeroSpace (the process that runs it on
+# switch); fails silently otherwise, so the overlay just shows icons.
+set -euo pipefail
+
+now=0
+[ "${2:-}" = "--now" ] && now=1
+n="${1:-$(/opt/homebrew/bin/aerospace list-workspaces --focused 2>/dev/null || true)}"
+[[ "$n" =~ ^[1-9]$ ]] || exit 0
+
+CACHE="$HOME/.cache/workspace-overview"
+mkdir -p "$CACHE"
+tmp="$CACHE/tmp-$n-$$.png"   # visible name: screencapture writes nothing to a leading-dot path
+
+# On a switch, let the new workspace settle, then DEBOUNCE: bail unless it's
+# still the focused one. Rapid ⌥←/→ cycling thus skips every workspace it passes
+# through and only captures the one you actually land on and pause at — no burst
+# of ~0.15s screen grabs stuttering the switch. (--now skips both: the overview
+# wrapper is capturing the already-settled current workspace.)
+if [ "$now" != 1 ]; then
+  sleep 0.45
+  [ "$(/opt/homebrew/bin/aerospace list-workspaces --focused 2>/dev/null)" = "$n" ] || exit 0
+fi
+
+# -x no sound, -m main display only, -t png. Silent no-op if capture is denied.
+/usr/sbin/screencapture -x -m -t png "$tmp" 2>/dev/null || { rm -f "$tmp"; exit 0; }
+[ -s "$tmp" ] || { rm -f "$tmp"; exit 0; }
+
+# Downscale for snappy overlay loads; atomic replace into the cache.
+if command -v sips >/dev/null 2>&1 && sips -Z 800 "$tmp" --out "$CACHE/$n.png" >/dev/null 2>&1; then
+  rm -f "$tmp"
+else
+  mv -f "$tmp" "$CACHE/$n.png"
+fi

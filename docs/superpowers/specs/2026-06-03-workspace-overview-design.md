@@ -24,12 +24,13 @@ everything"), which we are simultaneously disabling.
 
 ## Non-goals
 
-- **No window thumbnails in v1.** Real screenshots need a macOS **Screen
-  Recording** grant (every capture path — `screencapture`, ScreenCaptureKit,
-  CGWindowList — is TCC-gated on macOS 26; a live capture attempt during design
-  returned `could not create image from display`). v1 ships icons only. A
-  thumbnail **seam** is built in (see §3) so capture can be added later behind
-  the permission without rewriting the overlay.
+- ~~**No window thumbnails in v1.**~~ **Shipped — see "As-built" below.** Real
+  screenshots need a macOS **Screen Recording** grant (every capture path —
+  `screencapture`, ScreenCaptureKit, CGWindowList — is TCC-gated on macOS 26; a
+  live capture attempt during design returned `could not create image from
+  display`). The thumbnail **seam** (§3) plus a `capture-workspace` script wired
+  into `exec-on-workspace-change` (granted to AeroSpace) now fills real previews;
+  icons remain the fallback for unvisited workspaces.
 - **No trackpad-swipe → overview.** Binding a 3-finger swipe to open this stays
   a separate future thread (backlog **Stage 6 · D**). v1 disables the native
   swipe; it does not re-bind it.
@@ -225,3 +226,25 @@ alt-up ──► aerospace exec-and-forget ──► ~/.local/bin/workspace-over
 On completion, mark **Stage 6 · C** done (icon version), leave the thumbnail
 and swipe halves pointing at threads C-hard and D, and optionally `tag-look`
 the result.
+
+## As-built (shipped 2026-06-03)
+
+Delivered the full feature, not just the icon version:
+
+- **Live previews shipped.** `bin/capture-workspace` screenshots the focused
+  workspace into `~/.cache/workspace-overview/<N>.png`, wired into AeroSpace's
+  `exec-on-workspace-change`. **Debounced** — after a switch it waits ~0.45s and
+  bails unless the workspace is still focused, so rapid `alt-←/→` cycling
+  captures only where you land (no burst of ~0.15s screen grabs). Requires a
+  one-time **Screen Recording grant to AeroSpace** (the process that runs the
+  capture). Icons remain the fallback for never-visited workspaces.
+- **Overlay polish:** auto-dismiss on focus loss (app-deactivation + a global
+  click watcher, since a borderless panel never holds key status); instant jump
+  (hide panel, then switch off the main thread); larger tiles with an
+  accent-ringed + glowing selection, number chips, and prominent names; opens
+  instantly (no synchronous capture on open — that ~0.15s grab was cut).
+- **Arrow rebind (bundled in this thread):** workspace cycling moved from
+  `ctrl-←/→` to `alt-←/→`; `ctrl-←/→` freed for shell word-jump
+  (`zsh/keybindings.zsh`); the native macOS "Move a space" shortcuts
+  (symbolic-hotkey IDs 79/81) are disabled by `bin/native-mission-control`
+  alongside Mission Control / App Exposé.
