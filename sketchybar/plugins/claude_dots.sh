@@ -13,7 +13,10 @@ RED="${RED:-0xffed8796}"
 GREEN="${GREEN:-0xffa6da95}"
 CLEAR="0x00000000"
 
-declare -A dot
+# Plain indexed array (keys are the digits 1-9) — works under macOS's stock
+# bash 3.2, which lacks the `declare -A` associative arrays the other plugins
+# also avoid.
+dot=()
 if [ -d "$ALERT_DIR" ]; then
   for f in "$ALERT_DIR"/*; do
     [ -e "$f" ] || continue
