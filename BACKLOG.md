@@ -97,14 +97,18 @@ honest macOS read. Don't pull without approval.
       icon popup. Replaces native Mission Control (disabled).
       Spec: docs/superpowers/specs/2026-06-03-workspace-overview-design.md
 
-### D. Trackpad swipe gestures  ("steal the swipes")  ✓ done 2026-06-04
-- [x] 3-finger swipe ←/→ → aerospace workspace prev/next, via
-      **acsandmann/aerospace-swipe** (launchd daemon, built from source by
-      bootstrap.sh; config in `aerospace-swipe/config.json`). Native 3-finger
-      swipes (both axes) disabled via `bin/native-mission-control` so they
-      don't double-fire. See docs/aerospace-swipe.md.
-- [ ] (Optional future) 3-finger-up → overview — aerospace-swipe only does
-      horizontal workspace switching; up→overview would need a different tool.
+### D. Trackpad swipe gestures  ("steal the swipes")  ✗ tried & removed 2026-06-04
+- [ ] Tried **acsandmann/aerospace-swipe** (launchd daemon, 3-finger swipe →
+      workspace). Detection became reliable once tuned (lower thresholds,
+      `skip_empty` off, direction = `natural_swipe` true). BUT the workspace
+      overview's screencapture-on-switch fought the daemon's raw-multitouch
+      reading — each ~0.15s grab made the *next* swipe misread, so it stayed
+      buggy in real use. Removed the whole thing (daemon, config, native
+      horizontal-swipe disable reverted to default).
+      Lesson for any retry: a screencapture-on-switch and a multitouch-reading
+      gesture daemon contend. Would need capture fully gated off during active
+      swiping, or a gesture tool that reads at a higher level (e.g.
+      BetterTouchTool) instead of raw multitouch.
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload

@@ -13,7 +13,7 @@ destructive actions.
 | Focus workspace 1..9 | `alt + 1..9` | |
 | Move focused window to workspace 1..9 | `alt + shift + 1..9` | |
 | Focus previous workspace | `alt + grave` | (`` ` `` key) |
-| Cycle workspace prev/next | `alt + ←/→` (or 3-finger swipe ←/→) | wraps 1↔9. Swipe via the aerospace-swipe daemon (docs/aerospace-swipe.md). Moved off ctrl-arrows (now shell word-jump); native swipes disabled via `bin/native-mission-control` |
+| Cycle workspace prev/next | `alt + ←/→` | wraps 1↔9. Moved off ctrl-arrows (now shell word-jump); native "Move a space" disabled via `bin/native-mission-control` |
 | Swap workspace windows with next/prev | `alt + s` / `alt + shift + s` | swaps focused workspace's windows with adjacent (wraps 1↔9) |
 | Focus monitor prev/next | `ctrl + alt + ←/→` | wraps around |
 | Move focused window to monitor prev/next | `ctrl + alt + shift + ←/→` | "stronger" = add shift |
