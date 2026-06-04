@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# claude_dots.sh — paint per-workspace Claude alert dots. Run by sketchybar on
-# the claude_alert event (and on workspace change, to re-assert). Folds
-# ~/.local/state/claude/alert/* into a per-workspace status (block beats done)
-# and toggles each space.N.dot item.
+# claude_dots.sh — ring the workspace pill of any AeroSpace workspace whose
+# Claude Code session needs you. Run by sketchybar on the claude_alert event
+# (and on workspace change, to re-assert). Folds ~/.local/state/claude/alert/*
+# into a per-workspace status (block beats done) and recolors each space.N
+# pill's border: red=blocked, green=turn-done, transparent=clear. A border
+# draws on top of the pill and reserves no layout width, so spacing never moves.
 source "$CONFIG_DIR/colors.sh" 2>/dev/null || true
 STATE="${CLAUDE_ALERT_STATE:-$HOME/.local/state/claude}"
 SKETCHYBAR="${SKETCHYBAR:-sketchybar}"
 ALERT_DIR="$STATE/alert"
 RED="${RED:-0xffed8796}"
 GREEN="${GREEN:-0xffa6da95}"
+CLEAR="0x00000000"
 
 declare -A dot
 if [ -d "$ALERT_DIR" ]; then
@@ -23,8 +26,8 @@ fi
 
 for sid in 1 2 3 4 5 6 7 8 9; do
   case "${dot[$sid]:-}" in
-    block) "$SKETCHYBAR" --set space.$sid.dot icon.drawing=on icon.color=$RED ;;
-    done)  "$SKETCHYBAR" --set space.$sid.dot icon.drawing=on icon.color=$GREEN ;;
-    *)     "$SKETCHYBAR" --set space.$sid.dot icon.drawing=off ;;
+    block) "$SKETCHYBAR" --set space.$sid background.border_color=$RED ;;
+    done)  "$SKETCHYBAR" --set space.$sid background.border_color=$GREEN ;;
+    *)     "$SKETCHYBAR" --set space.$sid background.border_color=$CLEAR ;;
   esac
 done

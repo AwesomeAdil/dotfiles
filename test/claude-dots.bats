@@ -19,35 +19,35 @@ mkalert() {  # $1=session $2=ws $3=state
   printf '%s\t%s\t%s\n' "$2" "$3" "111" > "$CLAUDE_ALERT_STATE/alert/$1"
 }
 
-@test "a blocked workspace turns its dot on red" {
+@test "a blocked workspace rings its pill red" {
   mkalert s1 3 block
   run "$SUT"
   [ "$status" -eq 0 ]
-  grep -q "set space.3.dot icon.drawing=on icon.color=0xffed8796" "$SB_LOG"
+  grep -q "set space.3 background.border_color=0xffed8796" "$SB_LOG"
 }
 
-@test "a done workspace turns its dot on green" {
+@test "a done workspace rings its pill green" {
   mkalert s1 5 done
   run "$SUT"
-  grep -q "set space.5.dot icon.drawing=on icon.color=0xffa6da95" "$SB_LOG"
+  grep -q "set space.5 background.border_color=0xffa6da95" "$SB_LOG"
 }
 
 @test "block wins over done on the same workspace" {
   mkalert s1 3 done
   mkalert s2 3 block
   run "$SUT"
-  grep -q "set space.3.dot icon.drawing=on icon.color=0xffed8796" "$SB_LOG"
-  ! grep -q "set space.3.dot icon.drawing=on icon.color=0xffa6da95" "$SB_LOG"
+  grep -q "set space.3 background.border_color=0xffed8796" "$SB_LOG"
+  ! grep -q "set space.3 background.border_color=0xffa6da95" "$SB_LOG"
 }
 
-@test "workspaces with no alert have their dot turned off" {
+@test "workspaces with no alert have a transparent (cleared) border" {
   mkalert s1 3 block
   run "$SUT"
-  grep -q "set space.7.dot icon.drawing=off" "$SB_LOG"
+  grep -q "set space.7 background.border_color=0x00000000" "$SB_LOG"
 }
 
-@test "no alerts → every dot off" {
+@test "no alerts → every pill border cleared, none colored" {
   run "$SUT"
   [ "$status" -eq 0 ]
-  [ "$(grep -c 'icon.drawing=on' "$SB_LOG")" -eq 0 ]
+  [ "$(grep -cE 'border_color=0xffed8796|border_color=0xffa6da95' "$SB_LOG")" -eq 0 ]
 }

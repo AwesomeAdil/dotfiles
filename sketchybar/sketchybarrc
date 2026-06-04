@@ -67,22 +67,6 @@ sketchybar --add item workspace_title left \
                  click_script="$HOME/.local/bin/rename-workspace"
 
 for sid in 1 2 3 4 5 6 7 8 9; do
-  # Claude alert dot — a small notification dot tucked at the pill's bottom-left,
-  # hidden until claude_dots.sh turns it on (red=blocked, green=turn-done). Added
-  # before the pill so it sits to its left; collapses to ~0 width when hidden.
-  sketchybar --add item space.$sid.dot left \
-             --set space.$sid.dot \
-                   icon="●" \
-                   icon.font="$FONT:Bold:8.0" \
-                   icon.color=$RED \
-                   icon.padding_left=0 \
-                   icon.padding_right=0 \
-                   icon.drawing=off \
-                   label.drawing=off \
-                   background.drawing=off \
-                   padding_left=0 \
-                   padding_right=0 \
-                   y_offset=-7
   sketchybar --add item space.$sid left \
              --set space.$sid \
                    icon=$sid \
@@ -96,8 +80,15 @@ for sid in 1 2 3 4 5 6 7 8 9; do
                    background.corner_radius=11 \
                    background.height=26 \
                    background.color=$INACTIVE_SPACE_BG \
+                   background.border_width=2 \
+                   background.border_color=0x00000000 \
                    icon.color=$INACTIVE_SPACE_FG \
                    click_script="aerospace workspace $sid"
+  # The transparent 2px border above is the seam for Claude alert rings:
+  # claude_dots.sh recolors space.$sid's border (red=blocked, green=turn-done)
+  # when a Claude session in that workspace needs you, and back to transparent
+  # when cleared. A border draws on top of the pill and reserves no layout width,
+  # so the ring never shifts pill spacing.
 done
 
 # Single dummy item drives the spaces refresh on workspace switch / app focus.
