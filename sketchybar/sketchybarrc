@@ -47,6 +47,7 @@ sketchybar --default \
 # front-app events; its script does one pass over all 9 spaces.
 sketchybar --add event aerospace_workspace_change
 sketchybar --add event display_change
+sketchybar --add event claude_alert
 
 # ---- workspace title (far left) ----------------------------------------------
 # Added before the space items so it's the LEFTMOST thing in the bar (sketchybar
@@ -66,6 +67,22 @@ sketchybar --add item workspace_title left \
                  click_script="$HOME/.local/bin/rename-workspace"
 
 for sid in 1 2 3 4 5 6 7 8 9; do
+  # Claude alert dot — a small notification dot tucked at the pill's bottom-left,
+  # hidden until claude_dots.sh turns it on (red=blocked, green=turn-done). Added
+  # before the pill so it sits to its left; collapses to ~0 width when hidden.
+  sketchybar --add item space.$sid.dot left \
+             --set space.$sid.dot \
+                   icon="●" \
+                   icon.font="$FONT:Bold:8.0" \
+                   icon.color=$RED \
+                   icon.padding_left=0 \
+                   icon.padding_right=0 \
+                   icon.drawing=off \
+                   label.drawing=off \
+                   background.drawing=off \
+                   padding_left=0 \
+                   padding_right=0 \
+                   y_offset=-7
   sketchybar --add item space.$sid left \
              --set space.$sid \
                    icon=$sid \
@@ -94,6 +111,18 @@ sketchybar --add item spaces_dummy left \
                  label.drawing=off \
                  script="$PLUGIN_DIR/spaces.sh" \
            --subscribe spaces_dummy aerospace_workspace_change front_app_switched
+
+# Claude alert dots — repaint the per-workspace notification dots when a Claude
+# Code hook fires claude_alert (also on workspace switch, to re-assert on reload).
+sketchybar --add item claude_dots left \
+           --set claude_dots \
+                 width=0 \
+                 updates=on \
+                 background.drawing=off \
+                 icon.drawing=off \
+                 label.drawing=off \
+                 script="$PLUGIN_DIR/claude_dots.sh" \
+           --subscribe claude_dots claude_alert aerospace_workspace_change
 
 # ---- clock (right, far edge) -------------------------------------------------
 # Added first among right items so it anchors the far-right edge (sketchybar
@@ -199,5 +228,7 @@ sketchybar --add item cava right \
 sketchybar --update
 # Paint spaces + title immediately on load (don't wait for the first switch).
 sketchybar --trigger aerospace_workspace_change
+# Paint any in-flight Claude alert dots on load too.
+sketchybar --trigger claude_alert
 
 echo "sketchybar config loaded"
