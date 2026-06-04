@@ -75,6 +75,13 @@ chmod +x "$DOTFILES/bin/workspace-overview" "$DOTFILES/bin/native-mission-contro
 link "$DOTFILES/bin/workspace-overview"     "$HOME/.local/bin/workspace-overview"
 link "$DOTFILES/bin/native-mission-control" "$HOME/.local/bin/native-mission-control"
 link "$DOTFILES/bin/capture-workspace"      "$HOME/.local/bin/capture-workspace"
+
+# Claude workspace alerts — a notification dot on the sketchybar pill of any
+# workspace whose Claude Code session is blocked / parked (bin/claude-workspace-alert,
+# fired by Claude Code hooks), plus a sound toggle (bin/claude-alert-sound).
+chmod +x "$DOTFILES/bin/claude-workspace-alert" "$DOTFILES/bin/claude-alert-sound"
+link "$DOTFILES/bin/claude-workspace-alert" "$HOME/.local/bin/claude-workspace-alert"
+link "$DOTFILES/bin/claude-alert-sound"     "$HOME/.local/bin/claude-alert-sound"
 if command -v swiftc >/dev/null 2>&1; then
   swiftc -O "$DOTFILES/bin/workspace-overview.swift" -o "$HOME/.local/bin/workspace-overview-bin" \
     && echo "✓ compiled workspace-overview-bin" \
