@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# claude-alert-sound — flip the Claude workspace-alert sound on/off.
+#   claude-alert-sound          toggle and print the new state
+#   claude-alert-sound status   print the current state, no change
+set -u
+STATE="${CLAUDE_ALERT_STATE:-$HOME/.local/state/claude}"
+FILE="$STATE/sound"
+mkdir -p "$STATE" 2>/dev/null || true
+
+current() { [ -f "$FILE" ] && [ "$(cat "$FILE" 2>/dev/null)" = off ] && echo off || echo on; }
+
+if [ "${1:-}" = status ]; then
+  echo "Claude alert sound: $(current)"
+  exit 0
+fi
+
+if [ "$(current)" = on ]; then printf 'off' > "$FILE"; else printf 'on' > "$FILE"; fi
+echo "Claude alert sound: $(current)"
