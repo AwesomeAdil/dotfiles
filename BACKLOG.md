@@ -110,6 +110,20 @@ honest macOS read. Don't pull without approval.
       swiping, or a gesture tool that reads at a higher level (e.g.
       BetterTouchTool) instead of raw multitouch.
 
+### E. Claude session alerts  ✓ done 2026-06-04
+- [x] A red/green **ring around a workspace's pill** the instant a Claude Code
+      session in that workspace needs you — blocked on a permission/decision
+      (red) or finished its turn and parked (green) — plus a sound (Submarine
+      for blocks, a soft Tink for turn-done). Event-driven off Claude Code
+      hooks (Notification/Stop/UserPromptSubmit/SessionStart/SessionEnd) → a
+      bash dispatcher writes per-session state → `claude_dots.sh` recolors the
+      pill border. Self-suppresses sound when you're already on that workspace;
+      `claude-alert-sound` toggles sound off/on. Built for running many
+      parallel sessions across workspaces and seeing at a glance which one is
+      waiting (`alt-N` to it).
+      Spec: docs/superpowers/specs/2026-06-04-claude-workspace-alerts-design.md
+      Plan: docs/superpowers/plans/2026-06-04-claude-workspace-alerts.md
+
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
 - [ ] `add-zsh-plugin` skill — add a plugin to plugins.zsh safely
