@@ -28,6 +28,11 @@ link "$DOTFILES/git/.gitconfig"         "$HOME/.gitconfig"
 link "$DOTFILES/sketchybar"             "$HOME/.config/sketchybar"
 link "$DOTFILES/bottom_bar"             "$HOME/.config/bottom_bar"
 link "$DOTFILES/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml"
+# AeroSpace trackpad gestures (acsandmann/aerospace-swipe daemon, built by
+# bootstrap.sh). Repo-managed config; reload the daemon so it picks it up.
+link "$DOTFILES/aerospace-swipe/config.json" "$HOME/.config/aerospace-swipe/config.json"
+[ -d "$HOME/.local/src/aerospace-swipe" ] && \
+  make -C "$HOME/.local/src/aerospace-swipe" restart >/dev/null 2>&1 || true
 link "$DOTFILES/borders"                "$HOME/.config/borders"
 link "$DOTFILES/cava/config"            "$HOME/.config/cava/config"
 

@@ -40,6 +40,21 @@ fi
 mkdir -p "$HOME/.local/bin"
 ln -sfn "$POKE_DIR/pokemon-colorscripts.py" "$POKE_BIN"
 
+# AeroSpace trackpad gestures — 3-finger swipe → workspace prev/next via
+# acsandmann/aerospace-swipe, a tiny launchd daemon built from source. The
+# LaunchAgent references the binary inside this clone, so it must persist.
+# First run prompts once for Accessibility permission — click Allow. Config is
+# aerospace-swipe/config.json (symlinked by install.sh). See docs/aerospace-swipe.md.
+SWIPE_DIR="$HOME/.local/src/aerospace-swipe"
+if [ -d "$SWIPE_DIR/.git" ]; then
+  git -C "$SWIPE_DIR" pull --quiet || true
+else
+  mkdir -p "$(dirname "$SWIPE_DIR")"
+  git clone --depth 1 https://github.com/acsandmann/aerospace-swipe.git "$SWIPE_DIR"
+fi
+launchctl unload "$HOME/Library/LaunchAgents/com.acsandmann.swipe.plist" 2>/dev/null || true
+make -C "$SWIPE_DIR" install || echo "⚠ aerospace-swipe build failed (gestures off)"
+
 echo ""
 echo "✓ bootstrap done"
 echo "  Next: edit dotfiles, then run ./install.sh"

@@ -90,23 +90,21 @@ honest macOS read. Don't pull without approval.
       • deeper per-theme customization (per-variant accent choices, etc.)
       Feasibility: 🟢 medium. The engine is already data-driven, so additive.
 
-### C. Workspace overview / Mission-Control-style preview
-- [ ] "See what's on each aerospace workspace" at a glance, like the old
-      macOS triple-swipe preview.
-      Caveat: aerospace workspaces are NOT macOS Spaces, so the native
-      Mission Control / triple-swipe will never reflect them.
-      Hard version: per-workspace `screencapture` thumbnails in a grid.
-      Light version: popup showing each workspace's app icons enlarged
-      (reuses the per-space glyph painting already in sketchybarrc).
-      Feasibility: 🔴 hard (live thumbnails) / 🟡 medium (icon popup).
+### C. Workspace overview / Mission-Control-style preview  ✓ done 2026-06-03
+- [x] `alt-up` → themed 3×3 SwiftUI overlay of all 9 workspaces with **live
+      window previews** (real screenshots captured on switch; app icons as
+      fallback for unvisited spaces). Shipped the hard version, not just the
+      icon popup. Replaces native Mission Control (disabled).
+      Spec: docs/superpowers/specs/2026-06-03-workspace-overview-design.md
 
-### D. Trackpad swipe gestures  ("steal the swipes")
-- [ ] Bind 3-finger trackpad swipes → aerospace workspace next/prev, and
-      possibly → open the picker (A) or workspace overview (C).
-      aerospace has no native gesture support; needs a helper (an
-      open-source swipe→aerospace bridge, or BetterTouchTool). Pin down
-      the exact tool when this thread starts.
-      Feasibility: 🟡 medium. Enhances A and C.
+### D. Trackpad swipe gestures  ("steal the swipes")  ✓ done 2026-06-04
+- [x] 3-finger swipe ←/→ → aerospace workspace prev/next, via
+      **acsandmann/aerospace-swipe** (launchd daemon, built from source by
+      bootstrap.sh; config in `aerospace-swipe/config.json`). Native 3-finger
+      swipes (both axes) disabled via `bin/native-mission-control` so they
+      don't double-fire. See docs/aerospace-swipe.md.
+- [ ] (Optional future) 3-finger-up → overview — aerospace-swipe only does
+      horizontal workspace switching; up→overview would need a different tool.
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload

@@ -22,6 +22,11 @@ treat it as the source of truth for terminal personalization.
 ## External repos (NOT in here)
 - neovim: `~/.config/nvim` — separate repo at `AwesomeAdil/kickstart.nvim`.
   Personalize there, not here.
+- aerospace-swipe: `~/.local/src/aerospace-swipe` — upstream
+  `acsandmann/aerospace-swipe`, built from source by `bootstrap.sh` (3-finger
+  swipe → workspace). The LaunchAgent points into that clone, so it must
+  persist. Its config DOES live here (`aerospace-swipe/config.json`).
+  See `docs/aerospace-swipe.md`.
 
 ## Hard rules
 - NEVER commit secrets. Real credentials live in `~/.config/zsh/secrets.zsh`

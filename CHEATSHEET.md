@@ -14,7 +14,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Focus workspace N | ⌥1 … ⌥9 |
 | Move window to workspace N | ⌥⇧1 … ⌥⇧9 |
 | Previous workspace | ⌥` (backtick) |
-| Cycle workspace prev/next | ⌥← / ⌥→ (wraps 1↔9) |
+| Cycle workspace prev/next | ⌥← / ⌥→  ·  3-finger swipe ←/→ (wraps 1↔9) |
 | Focus monitor prev/next | ⌃⌥← / ⌃⌥→ |
 | Throw window to monitor prev/next | ⌃⌥⇧← / ⌃⌥⇧→ |
 | Fullscreen | ⌥F |
@@ -37,12 +37,13 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 side-by-side, focus the rightmost, ⌥⌃H to join the middle+right into a
 stacked sub-container. ⌥⇧R if it ever goes weird.
 
-**Spaces & Mission Control:** AeroSpace cycles workspaces on `⌥←` / `⌥→`, and
-the `⌥↑` overview replaces Mission Control. The native macOS bits that never
-reflected AeroSpace — Mission Control (`⌃↑`), App Exposé, "Move a space"
-(`⌃←/→`), and the 3-finger vertical swipe — are auto-disabled by `install.sh`
-(`native-mission-control --off`), which frees `⌃←/→` for shell word-jump.
-Reverse anytime with `native-mission-control --on`.
+**Spaces & Mission Control:** AeroSpace cycles workspaces on `⌥←` / `⌥→` (or a
+**3-finger swipe** ←/→, via the aerospace-swipe daemon — see
+`docs/aerospace-swipe.md`), and the `⌥↑` overview replaces Mission Control. The
+native macOS bits that never reflected AeroSpace — Mission Control (`⌃↑`), App
+Exposé, "Move a space" (`⌃←/→`), and **both** 3-finger swipe axes — are
+auto-disabled by `native-mission-control --off` (run by `install.sh`), which
+frees `⌃←/→` for shell word-jump. Reverse with `native-mission-control --on`.
 
 ## When Claude Code's TUI looks corrupted (after a window resize)
 Caused by SIGWINCH (terminal size change) mid-render. Try in order:

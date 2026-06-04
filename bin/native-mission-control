@@ -28,12 +28,15 @@ hotkey() {
     </dict>"
 }
 
-# 3-finger vertical swipe (up = Mission Control, down = App Exposé): 0 off, 2 on.
+# Native 3-finger swipes, both axes (0 off, 2 on): vertical = Mission Control /
+# App Exposé; horizontal = swipe-between-pages/spaces. AeroSpace owns both now
+# (alt-up overview + aerospace-swipe for workspaces), so we disable both to stop
+# double-firing (e.g. a workspace swipe also flipping browser pages).
 swipe() {
-  defaults write com.apple.AppleMultitouchTrackpad \
-    TrackpadThreeFingerVertSwipeGesture -int "$1" 2>/dev/null || true
-  defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad \
-    TrackpadThreeFingerVertSwipeGesture -int "$1" 2>/dev/null || true
+  for d in com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad; do
+    defaults write "$d" TrackpadThreeFingerVertSwipeGesture  -int "$1" 2>/dev/null || true
+    defaults write "$d" TrackpadThreeFingerHorizSwipeGesture -int "$1" 2>/dev/null || true
+  done
 }
 
 apply() {
