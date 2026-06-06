@@ -24,6 +24,13 @@ else
     echo "usage: doc-overlay <file.md> | --last" >&2
     exit 2
   fi
+  # Canonicalize to an absolute path while we still hold the caller's cwd.
+  # The GUI binary (and `--last` re-launches from AeroSpace's bare env) won't
+  # share this directory, so a relative path would fail to resolve there.
+  case "$target" in
+    /*) ;;
+    *)  target="$(pwd -P)/$target" ;;
+  esac
 fi
 
 # Theme from the active palette (fall back to the macchiato slug).
