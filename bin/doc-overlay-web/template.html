@@ -29,6 +29,11 @@
   #doc ul,#doc ol{padding-left:22px;}
   #doc a{color:var(--accent); text-decoration:none;}
   #doc a:hover{text-decoration:underline;}
+  /* Emphasis: **bold** pops to the bright text colour, *italic* stays subtle,
+     and ==highlight== (markdown-it-mark) gets an accent-tinted marker. */
+  #doc strong{color:var(--text); font-weight:700;}
+  #doc em{font-style:italic;}
+  #doc mark{background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--text); padding:0 3px; border-radius:4px;}
   #doc code{background:var(--code-bg); color:var(--code); font-size:13.5px; padding:1px 5px; border-radius:5px;}
   #doc pre{position:relative; background:var(--code-bg); border-radius:8px; padding:12px 13px; overflow-x:auto; margin:0 0 14px;}
   #doc pre code{background:none; padding:0; color:var(--code); font-size:13.5px; line-height:1.5;}
@@ -65,6 +70,7 @@
   <div id="eyebrow"></div>
   <div id="doc"></div>
   <script src="markdown-it.min.js"></script>
+  <script src="markdown-it-mark.min.js"></script>
   <script>
     let md = null;
     let zoom = 1;
@@ -115,7 +121,7 @@
     }
 
     function renderDoc(text, meta){
-      if(!md) md = window.markdownit({html:false, linkify:true});
+      if(!md) md = window.markdownit({html:false, linkify:true}).use(window.markdownitMark);
       document.getElementById('eyebrow').textContent =
         (meta.kind || 'doc') + ' · ' + (meta.name || '');
       const doc = document.getElementById('doc');
