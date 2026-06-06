@@ -94,9 +94,14 @@
     function attachCopy(){
       document.querySelectorAll('#doc pre').forEach(pre=>{
         if(pre.querySelector('.copy')) return;
+        // Capture the code text from the <code> child up front, so the copy
+        // button's own label never leaks into the clipboard (and code that
+        // legitimately ends in "copy" isn't truncated).
+        const codeEl = pre.querySelector('code');
+        const codeText = (codeEl ? codeEl.textContent : pre.textContent) || '';
         const b = document.createElement('button');
         b.className = 'copy'; b.textContent = 'copy';
-        b.onclick = ()=>{ post({action:'copy', text: pre.innerText.replace(/copy$/,'')});
+        b.onclick = ()=>{ post({action:'copy', text: codeText});
           b.textContent = 'copied'; setTimeout(()=>b.textContent='copy', 1200); };
         pre.appendChild(b);
       });
