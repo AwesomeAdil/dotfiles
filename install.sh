@@ -90,6 +90,20 @@ else
   "$DOTFILES/bin/native-mission-control" --off || true
 fi
 
+# Doc overlay — a floating themed reader for the specs/plans/explainers Claude
+# writes (bin/doc-overlay <file>; alt-g reopens the last one). Engine is bash;
+# the overlay is a WebKit binary compiled from bin/doc-overlay.swift, rendering
+# markdown from the vendored bin/doc-overlay-web/ assets.
+chmod +x "$DOTFILES/bin/doc-overlay"
+link "$DOTFILES/bin/doc-overlay" "$HOME/.local/bin/doc-overlay"
+if command -v swiftc >/dev/null 2>&1; then
+  swiftc -O "$DOTFILES/bin/doc-overlay.swift" -o "$HOME/.local/bin/doc-overlay-bin" \
+    && echo "✓ compiled doc-overlay-bin" \
+    || echo "⚠ doc-overlay compile failed (reader disabled)"
+else
+  echo "⚠ swiftc not found — skipping doc-overlay reader"
+fi
+
 # Claude workspace alerts — a red/green ring on the sketchybar pill of any
 # workspace whose Claude Code session is blocked / parked (bin/claude-workspace-alert,
 # fired by Claude Code hooks), plus a sound toggle (bin/claude-alert-sound).
