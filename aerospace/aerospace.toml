@@ -164,6 +164,11 @@ alt-shift-v = 'exec-and-forget /Users/dillards/.local/bin/cava-toggle'
 # See bin/wallpaper-picker.
 alt-w = 'exec-and-forget /Users/dillards/.local/bin/wallpaper-picker'
 
+# Doc overlay reader (alt-g, "glance") — reopen the most recent doc Claude
+# wrote in the floating themed reader. Claude pops new docs itself via
+# `doc-overlay <file>`; this re-summons the last one. See bin/doc-overlay.
+alt-g = 'exec-and-forget /Users/dillards/.local/bin/doc-overlay --last'
+
 # Workspace overview overlay (alt-up) — themed 3x3 grid of all 9 workspaces,
 # each tile painted with the real app icons running there. Arrows move, 1-9 /
 # enter / click jump, esc closes; a second alt-up dismisses. The AeroSpace-aware
