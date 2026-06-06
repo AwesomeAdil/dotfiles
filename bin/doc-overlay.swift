@@ -122,7 +122,7 @@ let winH: CGFloat = min(screen.visibleFrame.height * 0.82, 980)
 let barH: CGFloat = 40
 
 let panel = KeyPanel(contentRect: NSRect(x: 0, y: 0, width: winW, height: winH),
-                     styleMask: [.borderless, .titled, .fullSizeContentView],
+                     styleMask: [.borderless, .titled, .fullSizeContentView, .resizable],
                      backing: .buffered, defer: false)
 panel.titleVisibility = .hidden
 panel.titlebarAppearsTransparent = true
@@ -131,6 +131,12 @@ panel.level = .floating
 panel.isOpaque = false
 panel.backgroundColor = .clear
 panel.hasShadow = true
+// Persistent reader: stay on screen when you click away to your editor.
+// NSPanel hides itself on app deactivation by default — opt out so the doc
+// keeps floating until esc/✕ (the whole point of this overlay).
+panel.hidesOnDeactivate = false
+// Allow dragging the window edges to resize; min size keeps it usable.
+panel.minSize = NSSize(width: 420, height: 320)
 
 let container = NSView(frame: NSRect(x: 0, y: 0, width: winW, height: winH))
 container.wantsLayer = true
