@@ -124,6 +124,16 @@ honest macOS read. Don't pull without approval.
       Spec: docs/superpowers/specs/2026-06-04-claude-workspace-alerts-design.md
       Plan: docs/superpowers/plans/2026-06-04-claude-workspace-alerts.md
 
+### F. Claude doc-overlay reader  ✓ done 2026-06-05
+- [x] A floating, palette-tinted **themed reader** for the specs / plans /
+      explainers Claude writes: Claude runs `doc-overlay <file>` and a
+      borderless WKWebView card floats on top — stepped heading typography,
+      `t` to jump sections, copy-able code, ⌘+/⌘- live resize, persistent
+      until esc/✕. ⌥G reopens the last doc. Palette-aware (re-tints on
+      `swap-palette`). Clones the wallpaper-picker shell.
+      Spec: docs/superpowers/specs/2026-06-05-doc-overlay-design.md
+      Plan: docs/superpowers/plans/2026-06-05-doc-overlay.md
+
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
 - [ ] `add-zsh-plugin` skill — add a plugin to plugins.zsh safely

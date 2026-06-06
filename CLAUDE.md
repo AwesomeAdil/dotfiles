@@ -36,6 +36,13 @@ treat it as the source of truth for terminal personalization.
 - starship: picked up next prompt render
 - git:      no reload needed
 
+## Showing me docs you write
+When you finish writing a spec, an implementation plan, or a standalone
+explainer I'll want to read, run `doc-overlay <file>` to pop it in the
+floating themed reader instead of leaving it buried in the terminal. ⌥G
+reopens the last one. This is the canonical copy of the trigger note; the
+same instruction lives in my global Claude instructions.
+
 ## Active backlog
 See `BACKLOG.md`. Don't pull from backlog without user approval.
 
