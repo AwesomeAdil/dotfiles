@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# doc-overlay — open a markdown doc (spec/plan/explainer) in the floating
+# themed reader. Mirrors bin/wallpaper-picker: the launch env (AeroSpace /
+# a Claude hook) is minimal, so fix PATH, then pass the current palette's
+# colours to the compiled overlay via DOC_* env. `--last` reopens the most
+# recently shown doc.
+set -euo pipefail
+
+export PATH="${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+STATE="${DOC_OVERLAY_STATE:-$HOME/.local/state/doc-overlay}"
+LAST="$STATE/last"
+
+# Resolve the target doc.
+if [ "${1:-}" = "--last" ]; then
+  target="$(cat "$LAST" 2>/dev/null || true)"
+  if [ -z "$target" ]; then
+    echo "doc-overlay: no recent doc to reopen" >&2
+    exit 1
+  fi
+else
+  target="${1:-}"
+  if [ -z "$target" ]; then
+    echo "usage: doc-overlay <file.md> | --last" >&2
+    exit 2
+  fi
+fi
+
+# Theme from the active palette (fall back to the macchiato slug).
+slug="$(swap-palette --current 2>/dev/null || echo macchiato)"
+[ -n "$slug" ] || slug=macchiato
+if [ -f "$DOTFILES/palettes/$slug.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$DOTFILES/palettes/$slug.sh"
+fi
+strip() { printf '%s' "${1#0xff}"; }
+export DOC_BG="$(strip "${BASE:-}")"
+export DOC_PANEL="$(strip "${MANTLE:-}")"
+export DOC_CODE_BG="$(strip "${CRUST:-}")"
+export DOC_BORDER="$(strip "${SURFACE0:-}")"
+export DOC_TEXT="$(strip "${TEXT:-}")"
+export DOC_BODY="$(strip "${SUBTEXT0:-}")"
+export DOC_H="$(strip "${BLUE:-}")"
+export DOC_SUB="$(strip "${SAPPHIRE:-}")"
+export DOC_ACCENT="$(strip "${MAUVE:-}")"
+export DOC_CODE="$(strip "${GREEN:-}")"
+export DOC_ASSETS="$DOTFILES/bin/doc-overlay-web"
+
+# Remember real files for `--last`.
+if [ -f "$target" ]; then
+  mkdir -p "$STATE"
+  printf '%s' "$target" > "$LAST"
+fi
+
+exec doc-overlay-bin "$target"
