@@ -133,6 +133,25 @@ honest macOS read. Don't pull without approval.
       `swap-palette`). Clones the wallpaper-picker shell.
       Spec: docs/superpowers/specs/2026-06-05-doc-overlay-design.md
       Plan: docs/superpowers/plans/2026-06-05-doc-overlay.md
+- [ ] Roadmap (requested 2026-06-06, user "very happy"; each its own
+      spec → plan → build). The through-line: grow the reader toward
+      Obsidian-flavored markdown + a small action bar, so it doubles as a
+      notes/preview surface for things imported into Obsidian.
+      • **Approve/reject actions** — buttons in the card that send a verdict
+        (+ optional note) back to Claude. Bridge already exists (JS→native
+        `control` channel); open design Q is the return path (state file
+        Claude reads next turn vs. notification). 🟢 medium.
+      • **Highlight important parts** — render Obsidian-style callouts
+        (`> [!important]`, `[!note]`, `[!warning]`) with an accent strip, so
+        Claude can flag the key sections. Pairs with the Obsidian goal
+        (same syntax). 🟢 low-medium, high value.
+      • **Visualizations for research** — vendor Mermaid (like markdown-it)
+        so ```mermaid blocks render as flowcharts/graphs client-side. NOTE:
+        not token-expensive — diagrams are just text Claude emits; the
+        overlay renders them for free. 🟢 medium.
+      • **Notes → Obsidian export** — an action that writes/opens the doc in
+        the vault via the `obsidian://` URI. Ties the above together: what
+        you see in the card = what lands in Obsidian. 🟡 needs vault path.
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
