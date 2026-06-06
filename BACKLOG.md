@@ -149,9 +149,12 @@ honest macOS read. Don't pull without approval.
         so ```mermaid blocks render as flowcharts/graphs client-side. NOTE:
         not token-expensive — diagrams are just text Claude emits; the
         overlay renders them for free. 🟢 medium.
-      • **Notes → Obsidian export** — an action that writes/opens the doc in
-        the vault via the `obsidian://` URI. Ties the above together: what
-        you see in the card = what lands in Obsidian. 🟡 needs vault path.
+      • **Personal notes → Obsidian** — the notes are USER-authored (jotting
+        your own important ideas), NOT Claude-generated. So this needs a
+        free-text INPUT surface, separate from the read-only reader (echoes
+        the launcher roadmap #4 "notes → Obsidian", which also needs free
+        text). Write/open in the vault via the `obsidian://` URI. Optional
+        nice-to-have: Claude *summarizes* notes you've jotted. 🟡 own design.
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
