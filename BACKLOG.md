@@ -155,6 +155,8 @@ honest macOS read. Don't pull without approval.
         the launcher roadmap #4 "notes → Obsidian", which also needs free
         text). Write/open in the vault via the `obsidian://` URI. Optional
         nice-to-have: Claude *summarizes* notes you've jotted. 🟡 own design.
+        Handoff prompt ready: docs/next-sessions/04-obsidian-notes.md (this is
+        the chosen next thread — 2026-06-06).
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
