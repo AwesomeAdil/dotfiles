@@ -125,7 +125,7 @@
   function openForEdit(path, content){
     editingPath=path; dirty=false;
     document.getElementById('editorEye').textContent=path;
-    document.getElementById('editorHint').textContent='⌘S save · esc cancel';
+    document.getElementById('editorHint').textContent='⌘S / ⌘⏎ save · esc cancel';
     document.getElementById('editorText').value=content;
     setView('editor');
   }
