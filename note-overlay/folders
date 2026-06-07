@@ -1,0 +1,8 @@
+# Destinations for NEW notes — one vault-relative path per line.
+# Missing folders are created on first save. Nested paths are fine
+# (e.g. Projects/Dotfiles, Reading/SICP). Blank lines and #comments ignored.
+Work
+Projects
+Reading
+Misc
+To-do
