@@ -9,33 +9,40 @@ whatever you were doing.
 This is the **input** sibling to the read-only `doc-overlay` reader. The
 reader renders what *Claude* writes; this captures what *you* write. It
 is its own tool, not an extension of the reader (text input vs.
-read-only are different surfaces), but it clones the **same window shell
-as the `⌥W` wallpaper picker** (`bin/wallpaper-picker.swift`) and reuses
-its proven **two-step pattern** — there: pick a file → choose a palette;
-here: **type a note → choose a folder**.
+read-only are different jobs), but it **clones the doc-overlay shell** —
+`bin/doc-overlay.swift` + its `template.html` — so the capture card wears
+the **exact same visual skin** as the reader: the WKWebView card, the
+Macchiato tint, the stepped typography, the rounded chrome. It keeps the
+**two-step pattern** proven by the wallpaper picker's add flow — there:
+pick a file → choose a palette; here: **type a note → choose a folder** —
+but renders both steps in the doc-overlay HTML/CSS surface.
 
 This spec covers **v1** only. Deferred items are listed at the end.
 
 ## Goal
 
-You have an idea → press `alt-n` → a small floating card appears, text
-cursor already blinking → you type → `⌘↵` advances to a folder picker →
-you fuzzy-filter to the right folder (Work, a project, a book you're
-reading, Misc, To-do) → `⏎` → the note is written into that folder in
-your vault → focus returns to where you were. `esc` at any point backs
-out without writing.
+You have an idea → press `alt-n` → a doc-overlay-style card appears, text
+cursor already blinking in a themed editor → you type → `⌘↵` advances to
+a folder picker (same themed surface) → you fuzzy-filter to the right
+folder (Work, a project, a book you're reading, Misc, To-do) → `⏎` → the
+note is written into that folder in your vault → focus returns to where
+you were. `esc` backs out without writing.
 
-Same window mechanism as the wallpaper picker (borderless, floating,
-palette-tinted, keyboard-driven), so there is no terminal wrapper and no
-AeroSpace float rule needed.
+Same window mechanism as the doc-overlay reader (borderless, floating,
+palette-tinted, focusable, keyboard-driven), so there is no terminal
+wrapper and no AeroSpace float rule needed.
 
 ## Non-goals
 
 - **Not an extension of `doc-overlay`.** That reader is read-only;
-  capture needs free-text input. Separate tool, shared window shell.
+  capture needs free-text input. Separate tool, **shared shell**.
 - **Not a Claude surface.** These notes are **user-authored**. Claude
   does not invoke `note-capture`. (Claude *summarizing* already-jotted
   notes is a separate, deferred backlog-F thread.)
+- **Not a markdown renderer.** The compose surface is a *themed raw-text
+  editor* — it looks like doc-overlay (same fonts/colors/card) but it is
+  an input field, not a live-rendered preview. No `markdown-it` is
+  vendored for v1. (A render preview is a deferred enhancement.)
 - **Not tag-based.** Organization is by **folder routing** (the chosen
   destination), not by frontmatter tags. (Tags can be added later by
   hand in Obsidian.)
@@ -43,32 +50,31 @@ AeroSpace float rule needed.
   filesystem**, which works whether Obsidian is open or closed, needs no
   community plugin, and never steals focus. (Optionally opening the new
   note in Obsidian is deferred.)
-- **Not Obsidian-flavored rendering.** Callouts / Mermaid in the
-  `doc-overlay` reader are a separate backlog-F thread, explicitly out of
-  scope here.
 - **Not a launcher feature (yet).** It ships standalone with its own
   keybind. When the launcher (`bin/launcher`, Stage-4 backlog) is built,
   it gains a one-line `CUSTOM` row that calls this same tool — additive,
   no rework.
 
-## Decision: clone the wallpaper-picker shell, two-step like its add flow
+## Decision: clone the doc-overlay shell, swap the read-only view for a themed editor
 
-The wallpaper picker already proves the exact window we want on this
-machine — borderless, floating, palette-tinted, keyboard-driven — and
-its **add flow is already a two-step SwiftUI sequence** (pick a file,
-then choose a palette via an in-overlay chooser that pre-highlights a
-default). Capture is the same shape with the steps swapped: compose text,
-then choose a folder. We clone that shell.
+The user explicitly wants the **doc-overlay visual quality** for the
+capture surface. The doc-overlay reader already proves exactly that card
+on this machine — borderless, floating, palette-tinted, focusable, with a
+WKWebView whose typography/CSS all live in an editable `template.html` (no
+recompile to tweak visuals). We clone that shell and replace the
+read-only rendered view with a **themed editor** in the same template,
+plus a **themed folder-picker** mode.
 
 | Option | Verdict |
 |---|---|
-| Swift shell + SwiftUI two-step (chosen) | Same window as `⌥W`; the add flow's compose→choose skeleton maps 1:1 onto type→file; native text editing; palette-tinted; zero new deps. |
+| doc-overlay shell + themed HTML editor (chosen) | Matches the reader's look exactly (shared CSS/typography), focusable window already solved, visual tweaks need no recompile, control channel already exists for JS→native messaging. Two modes (compose, choose-folder) are just two views in one template. |
+| wallpaper-picker SwiftUI shell + `TextEditor` | A *native* text box; lighter, but a plain SwiftUI field will **not** match the doc-overlay typography/skin the user asked for. Rejected. |
 | `choose` overlay (like the palette picker) | `choose` is a *selector*, not a text field — cannot capture free text. Usable only for the folder step, not compose. Rejected. |
-| `doc-overlay` + a text input | The reader is read-only by design; bolting an editor on muddies a clean tool. Rejected — separate tool instead. |
 
-The binary stays small — window + two SwiftUI views + a direct file
-write. No web assets (unlike `doc-overlay`, this needs no markdown
-rendering).
+The binary stays small — window + WKWebView + a `control` channel + a
+direct file write. All typography/CSS/editor behavior lives in the web
+template, so visual tweaks need **no recompile** (same property the user
+liked about doc-overlay).
 
 ## Components
 
@@ -78,7 +84,9 @@ rendering).
   launch env (AeroSpace / hook) resolves the binary and `swap-palette`.
 - Set `VAULT` (a constant near the top of the file — rarely changes):
   `VAULT="$HOME/Documents/obsidian"`.
-- Resolve `$DOTFILES`; export `NOTE_FOLDERS_FILE="$DOTFILES/note-capture/folders"`.
+- Resolve `$DOTFILES`; export `NOTE_ASSETS="$DOTFILES/bin/note-capture-web"`
+  (the WKWebView `baseURL`) and
+  `NOTE_FOLDERS_FILE="$DOTFILES/note-capture/folders"`.
 - Export `STATE` (same convention as the `doc-overlay` wrapper) so the
   binary can persist the last-used folder to `$STATE/note-capture/last`.
 - Source the current palette (`swap-palette --current`, falling back to
@@ -87,35 +95,62 @@ rendering).
 
 ### 2. `bin/note-capture.swift` → compiled to `~/.local/bin/note-capture-bin`
 
-Borrows the window/keyboard/two-step scaffolding from
-`wallpaper-picker.swift`:
+Borrows the window + WKWebView + control-channel scaffolding from
+`doc-overlay.swift`:
 
-- Build a **borderless, rounded, floating** card (`.floating` level,
-  centered on open, ~560pt wide). The card **takes focus on open** (an
-  activating panel) so the text cursor is live immediately — this is the
-  one deliberate difference from the wallpaper picker, which is a
-  non-activating panel.
-- **Mode `.compose`** — a multi-line text editor (SwiftUI `TextEditor`)
-  filling the card, with a themed placeholder ("jot a note…"). The
-  **first line becomes the note title**; subsequent lines are the body
-  (no separate title field). A footer hint: `⌘↵ file · esc cancel`.
-- **Mode `.chooseFolder`** — the folder list, read from
-  `NOTE_FOLDERS_FILE`, shown as a **fuzzy-filterable** list (type to
-  narrow, `↑↓` move, `⏎` save, `esc` back to compose). Pre-highlights the
-  **last-used** folder (persisted to state, below), so the common path is
-  *type → ⌘↵ → ⏎*.
-- **Write** — on confirm, resolve `VAULT/<folder>`, create it if missing
+- Build a **borderless, rounded, floating, focusable** card (`.floating`
+  level, centered on open, ~560pt wide, height that fits the editor). It
+  **takes focus on open** so the text cursor is live immediately
+  (doc-overlay already makes its window focusable; capture relies on it).
+  A small native title strip themed from the `NOTE_*` env shows `note`
+  and a `✕`.
+- Fill it with a `WKWebView` that loads `template.html`
+  (`baseURL = NOTE_ASSETS`), then calls `initCapture(folders, theme,
+  lastFolder)` once loaded — passing the parsed folder list, the
+  `NOTE_*` theme, and the last-used folder to pre-highlight.
+- Register a `WKScriptMessageHandler` on a **`control`** channel. The
+  template posts JSON messages:
+  - `{action:"save", folder:"<rel path>", text:"<note>"}` → Swift writes
+    the file (below) and terminates.
+  - `{action:"cancel"}` → Swift closes / terminates.
+  (Mode transitions — compose ⇄ choose-folder, fuzzy-filter, the
+  esc-twice-to-discard guard — happen **inside the template** in JS; only
+  the terminal `save`/`cancel` cross to native.)
+- **Write** — on `save`, resolve `VAULT/<folder>`, create it if missing
   (`createDirectory withIntermediateDirectories`), derive the filename
-  from the title, and write the file in-process (the GUI holds the
-  file-access grant, as the picker's import does). De-dupe on name
-  collision. Then terminate.
-- **Does not auto-dismiss on focus loss.** Unlike the wallpaper picker
-  (which closes on blur to avoid a stranded borderless panel), a
-  half-typed note must survive a glance away. Dismiss is explicit: write
-  or `esc`. (The picker's `FocusWatcher` blur-to-close is intentionally
-  *not* carried over.)
+  from the note's first line, write the file in-process (the GUI holds
+  the file-access grant, as the picker's import does), de-dupe on name
+  collision, persist the chosen folder to `$STATE/note-capture/last`,
+  then terminate.
+- **Does not auto-dismiss on focus loss** — same as doc-overlay (a normal
+  closable window), so a half-typed note survives a glance away. Dismiss
+  is explicit: `save` or `esc`/`✕`.
 
-### 3. `note-capture/folders` — the editable destination list (the part you tweak)
+### 3. `bin/note-capture-web/template.html` — the themed surface (the part you tweak)
+
+A self-contained HTML/CSS/JS template that **reuses the doc-overlay type
+scale and theme contract** so the card matches the reader. Two views,
+toggled in JS:
+
+- **Compose view** — a full-card editor (a styled `<textarea>` or
+  `contenteditable`) with a themed placeholder ("jot a note…"), the
+  doc-overlay fonts/colors/tint, and a footer hint `⌘↵ file · esc
+  cancel`. The **first line becomes the note title**; the rest is the
+  body. `⌘↵` → choose-folder view. `esc` → cancel (if there's text,
+  **esc again to discard**).
+- **Choose-folder view** — a **fuzzy-filterable** list built from the
+  `folders` passed by Swift (type to narrow, `↑↓` move, `⏎` →
+  `save`, `esc` → back to compose). Pre-highlights `lastFolder`, so the
+  common path is *type → ⌘↵ → ⏎*.
+- `applyTheme(theme)` sets CSS custom properties from `NOTE_*`; the
+  `:root` Macchiato defaults cover any missing var (same mechanism as
+  doc-overlay).
+
+No `markdown-it` (no rendering in v1). The doc-overlay type-scale CSS is
+carried in this template; factoring a stylesheet shared with doc-overlay
+is a deferred cleanup (keeps the reader untouched for now).
+
+### 4. `note-capture/folders` — the editable destination list
 
 A version-controlled, newline-delimited list of vault-relative folders,
 `#` for comments. Nested paths allowed. Seeded:
@@ -138,8 +173,9 @@ surface; no recompile needed.
 
 | File | Change |
 |---|---|
-| `bin/note-capture` | New wrapper (PATH + `VAULT` + palette → `NOTE_*` env). |
-| `bin/note-capture.swift` | New window + two-step SwiftUI card + file write. |
+| `bin/note-capture` | New wrapper (PATH + `VAULT` + `NOTE_ASSETS` + palette → `NOTE_*` env). |
+| `bin/note-capture.swift` | New window + WKWebView + `control` channel + file write. |
+| `bin/note-capture-web/template.html` | New themed editor + folder-picker surface (reuses doc-overlay type scale). |
 | `note-capture/folders` | New editable destination list (seeded). |
 | `install.sh` | chmod + symlink `bin/note-capture` + `swiftc` compile to `note-capture-bin` (mirrors the `doc-overlay` block). |
 | `aerospace/aerospace.toml` | `alt-n` binding. |
@@ -147,28 +183,31 @@ surface; no recompile needed.
 | `CHEATSHEET.md` | Add the `alt-n` shortcut. |
 
 No new external dependencies (`swiftc` already used by the pickers;
-nothing vendored).
+nothing vendored — no `markdown-it` for v1).
 
 ## Data flow
 
 ```
 alt-n ─► aerospace exec-and-forget ─► note-capture (wrapper)
         │
-   wrapper: PATH + VAULT + source palette → NOTE_* env + NOTE_FOLDERS_FILE
+   wrapper: PATH + VAULT + NOTE_ASSETS + NOTE_FOLDERS_FILE + STATE
+            + source palette → NOTE_* env
         │
-   note-capture-bin: themed floating card, focused
+   note-capture-bin: themed focusable card + WKWebView(template.html)
+        │  initCapture(folders, theme, lastFolder)
         │
-   ┌────────────── mode .compose ──────────────┐
-   type note  ·  ⌘↵ → file  ·  esc → (esc again to discard) cancel
+   ┌──────────── compose view (JS) ────────────┐
+   type note  ·  ⌘↵ → choose-folder
+   esc → (esc again to discard) post {cancel}
         │
-   ┌──────────── mode .chooseFolder ────────────┐
-   read NOTE_FOLDERS_FILE · type to filter · ↑↓ move
-   ⏎ → write   ·   esc → back to compose
+   ┌──────── choose-folder view (JS) ───────────┐
+   type to filter · ↑↓ move · esc → back to compose
+   ⏎ → post {save, folder, text}  ──► native
         │
-   write VAULT/<folder>/<Title>.md  (folder created if missing,
-        frontmatter `created:`, de-dupe on collision)
+   Swift: write VAULT/<folder>/<Title>.md  (folder created if missing,
+          frontmatter `created:`, de-dupe), save last folder → terminate
         │
-   terminate → focus returns to where you were
+   focus returns to where you were
 ```
 
 ## What lands in the vault
@@ -204,7 +243,7 @@ Follow up with finance on the dbt model
 The wrapper sources the active palette exactly like the `doc-overlay` and
 wallpaper wrappers, so the card re-tints on `swap-palette` with no extra
 work. The env contract (named palette color → env var → Macchiato
-default):
+default) mirrors doc-overlay's:
 
 | Env var       | Palette color | Default  |
 |---------------|---------------|----------|
@@ -216,9 +255,9 @@ default):
 | `NOTE_ACCENT` | MAUVE         | c6a0f6   |
 | `NOTE_SEL`    | SURFACE0      | 363a4f   |
 
-Swift reads these from the environment with hardcoded Macchiato
-fallbacks (same `hexColor(env ?? default)` pattern as
-`wallpaper-picker.swift`).
+Swift passes the collected `NOTE_*` values to `applyTheme(theme)`, which
+sets the matching CSS custom properties; the `:root` Macchiato defaults
+cover any missing var.
 
 ## Keybind
 
@@ -234,8 +273,8 @@ No float rule needed — the card floats its own window.
 ## Edge cases / safety
 
 - **esc with text in compose** — first `esc` shows a "esc again to
-  discard" hint; second `esc` cancels. A single stray keystroke never
-  destroys an in-progress note.
+  discard" hint; second `esc` posts `{cancel}`. A single stray keystroke
+  never destroys an in-progress note.
 - **Empty note** — confirming with no text (or whitespace only) writes
   nothing and closes (no empty files).
 - **Folder list missing / empty** — fall back to a built-in default list
@@ -248,25 +287,29 @@ No float rule needed — the card floats its own window.
 - **Illegal filename characters** — `/` and `:` sanitized out of the
   title before it becomes a filename; the body keeps the original text.
 - **Vault path missing** — if `VAULT` doesn't resolve to a directory,
-  render a themed error line and exit cleanly (no silent write to a
-  surprise location).
+  the template shows a themed error and the binary exits cleanly (no
+  silent write to a surprise location).
 - **No palette / `swap-palette` absent** — wrapper falls back to
   `macchiato` (same guard as the other wrappers).
 - **`swiftc` absent** — `install.sh` skips the compile with a warning,
   exactly like the wallpaper / doc-overlay pickers; the command is simply
   unavailable until a machine with `swiftc` runs install.
+- **Raw HTML / script in the note text** — the editor handles user text
+  as plain text (no markdown rendering in v1), so there is no injection
+  surface from what's typed; only `save`/`cancel` cross the bridge.
 - **Focus loss mid-compose** — the card stays (does **not** close on
   blur), so your text is never lost to a stray Space switch or
   notification.
 
 ## Verification
 
-1. `note-capture` from a shell → focused floating card; cursor live;
-   typing appears immediately.
-2. Type "Test capture from note-capture", `⌘↵` → folder list appears,
-   fuzzy-filter works (`wo` narrows to `Work`), `⏎` →
-   `~/Documents/obsidian/Work/Test capture from note-capture.md` exists
-   with `created:` frontmatter and the typed text.
+1. `note-capture` from a shell → a doc-overlay-style focusable card;
+   cursor live in the editor; typing appears immediately; fonts/tint
+   match the reader.
+2. Type "Test capture from note-capture", `⌘↵` → folder view appears in
+   the same themed surface, fuzzy-filter works (`wo` narrows to `Work`),
+   `⏎` → `~/Documents/obsidian/Work/Test capture from note-capture.md`
+   exists with `created:` frontmatter and the typed text.
 3. Multi-line note → first line is the filename/title; remaining lines
    are in the body.
 4. Capture the same title twice → second file gets a ` 1` suffix; the
@@ -279,7 +322,8 @@ No float rule needed — the card floats its own window.
 8. `alt-n` fires the card globally (from any focused app); after writing,
    focus returns to the prior app.
 9. `swap-palette mocha` then re-run → card re-tints to Mocha;
-   `swap-palette macchiato` to restore.
+   `swap-palette macchiato` to restore. Visually matches a doc-overlay
+   card under the same palette.
 10. Add a temporary bogus `VAULT` → themed error, clean exit, no stray
     file. Restore.
 11. Fresh `./install.sh` → compiles `note-capture-bin`, symlinks
@@ -287,7 +331,13 @@ No float rule needed — the card floats its own window.
 
 ## Deferred enhancements
 
-- **Open in Obsidian after write** — optional `obsidian://open?...` (or
+- **Render preview** — vendor `markdown-it` (like doc-overlay) and add an
+  edit ⇄ preview toggle (or live split) so you can see the note rendered
+  in the doc-overlay style before filing.
+- **Shared stylesheet** — factor the doc-overlay type scale into one CSS
+  file imported by both the reader and the capture template (removes the
+  duplicated CSS; deferred to keep the reader untouched now).
+- **Open in Obsidian after write** — optional `obsidian://open?…` (or
   `…/file=`) so a capture can jump you into the note when wanted; off by
   default to preserve the no-focus-steal behavior.
 - **Per-folder note style** — e.g. a `To-do` destination that writes
@@ -299,8 +349,6 @@ No float rule needed — the card floats its own window.
   alternative to one-file-per-note.
 - **Launcher row** — once `bin/launcher` exists, a `CUSTOM["Note"]` entry
   pointing at this tool.
-- **Title/body split control** — a dedicated title field, or a toggle for
-  "first line is body, auto-name by timestamp".
 
 ## BACKLOG note
 
