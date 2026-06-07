@@ -104,6 +104,20 @@ else
   echo "⚠ swiftc not found — skipping doc-overlay reader"
 fi
 
+# Note overlay — a themed notes surface for the Obsidian vault (alt-n): a
+# home list of recent notes + new-note capture (folder-routed) + edit-in-place.
+# Engine is bash; the overlay is a WebKit binary compiled from
+# bin/note-overlay.swift, with UI from bin/note-overlay-web/.
+chmod +x "$DOTFILES/bin/note-overlay"
+link "$DOTFILES/bin/note-overlay" "$HOME/.local/bin/note-overlay"
+if command -v swiftc >/dev/null 2>&1; then
+  swiftc -O "$DOTFILES/bin/note-overlay.swift" -o "$HOME/.local/bin/note-overlay-bin" \
+    && echo "✓ compiled note-overlay-bin" \
+    || echo "⚠ note-overlay compile failed (notes overlay disabled)"
+else
+  echo "⚠ swiftc not found — skipping note-overlay surface"
+fi
+
 # Claude workspace alerts — a red/green ring on the sketchybar pill of any
 # workspace whose Claude Code session is blocked / parked (bin/claude-workspace-alert,
 # fired by Claude Code hooks), plus a sound toggle (bin/claude-alert-sound).
