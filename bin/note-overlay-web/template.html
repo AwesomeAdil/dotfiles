@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#24273a; --panel:#1e2030; --border:#363a4f;
+    --text:#cad3f5; --body:#a5adcb; --accent:#c6a0f6; --sel:#363a4f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{
+    background:var(--bg); color:var(--body);
+    font-family:'JetBrainsMono Nerd Font','JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  .view{display:none; flex-direction:column; height:100vh; padding:14px 16px 12px;}
+  .view.active{display:flex;}
+  .eyebrow{color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.06em;
+    text-transform:lowercase; margin-bottom:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .hint{color:var(--body); opacity:.55; font-size:11px; margin-top:10px;}
+  #filter,#folderFilter{
+    width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px; font:inherit; font-size:14px; outline:none; margin-bottom:8px;
+  }
+  #rows,#folderRows{flex:1; overflow:auto;}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:7px 10px; border-radius:8px; cursor:pointer; font-size:13.5px;}
+  .row .t{color:var(--body); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .row .time{font-size:11px; opacity:.55; flex:none;}
+  .row.sel{background:var(--sel);}
+  .row.sel .t{color:var(--text);}
+  .row.new .t{color:var(--accent); font-weight:600;}
+  #editorText{
+    flex:1; width:100%; resize:none; background:var(--panel); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:12px 13px; font:inherit;
+    font-size:15px; line-height:1.55; outline:none;
+  }
+  #editorText::placeholder{color:var(--body); opacity:.5;}
+</style>
+</head>
+<body>
+  <div id="list" class="view">
+    <div class="eyebrow">notes</div>
+    <input id="filter" placeholder="filter notes…" autocomplete="off" spellcheck="false">
+    <div id="rows"></div>
+    <div class="hint">↑↓ move · ⏎ open · esc close</div>
+  </div>
+  <div id="editor" class="view">
+    <div class="eyebrow" id="editorEye">new note</div>
+    <textarea id="editorText" placeholder="jot a note… (first line becomes the title)"></textarea>
+    <div class="hint" id="editorHint">⌘⏎ file · esc cancel</div>
+  </div>
+  <div id="folder" class="view">
+    <div class="eyebrow">file to…</div>
+    <input id="folderFilter" placeholder="filter folders…" autocomplete="off" spellcheck="false">
+    <div id="folderRows"></div>
+    <div class="hint">↑↓ move · ⏎ save · esc back</div>
+  </div>
+<script>
+  let NOTES=[], FOLDERS=[], LAST='', view='list';
+  let editingPath=null, dirty=false, escArmed=false;
+  let listItems=[], listSel=0, folderItems=[], folderSel=0;
+
+  function post(m){ try{ window.webkit.messageHandlers.control.postMessage(m); }catch(e){} }
+  function applyTheme(t){ const r=document.documentElement.style; for(const k in t) r.setProperty('--'+k,t[k]); }
+
+  function setView(v){
+    view=v; escArmed=false;
+    for(const id of ['list','editor','folder'])
+      document.getElementById(id).classList.toggle('active', id===v);
+    if(v==='list') document.getElementById('filter').focus();
+    else if(v==='editor') document.getElementById('editorText').focus();
+    else if(v==='folder') document.getElementById('folderFilter').focus();
+  }
+
+  function relTime(ms){
+    const s=Math.max(0,(Date.now()-ms)/1000);
+    if(s<60) return 'now';
+    if(s<3600) return Math.floor(s/60)+'m';
+    if(s<86400) return Math.floor(s/3600)+'h';
+    if(s<172800) return 'yesterday';
+    if(s<2592000) return Math.floor(s/86400)+'d';
+    const d=new Date(ms); return (d.getMonth()+1)+'/'+d.getDate();
+  }
+
+  // subsequence fuzzy match (order-preserving)
+  function fuzzy(hay, needle){
+    hay=hay.toLowerCase(); needle=needle.toLowerCase();
+    if(!needle) return true;
+    let i=0; for(const c of hay){ if(c===needle[i]) i++; if(i===needle.length) return true; }
+    return false;
+  }
+
+  function renderList(){
+    const q=document.getElementById('filter').value.trim();
+    const matches=NOTES.filter(n=>fuzzy(n.title+' '+n.path, q));
+    listItems=[{new:true,title:'+ New note'}].concat(matches);
+    if(listSel>=listItems.length) listSel=listItems.length-1;
+    if(listSel<0) listSel=0;
+    const rows=document.getElementById('rows'); rows.innerHTML='';
+    listItems.forEach((it,i)=>{
+      const div=document.createElement('div');
+      div.className='row'+(it.new?' new':'')+(i===listSel?' sel':'');
+      const t=document.createElement('span'); t.className='t'; t.textContent=it.title; div.appendChild(t);
+      if(!it.new){ const tm=document.createElement('span'); tm.className='time'; tm.textContent=relTime(it.mtime); div.appendChild(tm); }
+      div.onclick=()=>{ listSel=i; chooseList(); };
+      rows.appendChild(div);
+    });
+    const sel=rows.querySelector('.row.sel'); if(sel) sel.scrollIntoView({block:'nearest'});
+  }
+
+  function chooseList(){
+    const it=listItems[listSel]; if(!it) return;
+    if(it.new) openCompose(); else post({action:'open', path:it.path});
+  }
+
+  function openCompose(){
+    editingPath=null; dirty=false;
+    document.getElementById('editorEye').textContent='new note';
+    document.getElementById('editorHint').textContent='⌘⏎ file · esc cancel';
+    document.getElementById('editorText').value='';
+    setView('editor');
+  }
+  function openForEdit(path, content){
+    editingPath=path; dirty=false;
+    document.getElementById('editorEye').textContent=path;
+    document.getElementById('editorHint').textContent='⌘S save · esc cancel';
+    document.getElementById('editorText').value=content;
+    setView('editor');
+  }
+  function openError(msg){
+    document.getElementById('filter').value=''; renderList(); setView('list');
+  }
+
+  function renderFolders(){
+    const q=document.getElementById('folderFilter').value.trim();
+    folderItems=FOLDERS.filter(f=>fuzzy(f,q));
+    if(folderSel>=folderItems.length) folderSel=folderItems.length-1;
+    if(folderSel<0) folderSel=0;
+    const rows=document.getElementById('folderRows'); rows.innerHTML='';
+    folderItems.forEach((f,i)=>{
+      const div=document.createElement('div');
+      div.className='row'+(i===folderSel?' sel':'');
+      const t=document.createElement('span'); t.className='t'; t.textContent=f; div.appendChild(t);
+      div.onclick=()=>{ folderSel=i; saveNew(); };
+      rows.appendChild(div);
+    });
+    const sel=rows.querySelector('.row.sel'); if(sel) sel.scrollIntoView({block:'nearest'});
+  }
+
+  function showFolders(){
+    document.getElementById('folderFilter').value='';
+    folderItems=FOLDERS.slice();
+    const idx=FOLDERS.indexOf(LAST); folderSel=idx<0?0:idx;
+    renderFolders(); setView('folder');
+  }
+  function saveNew(){
+    const f=folderItems[folderSel]; if(!f) return;
+    post({action:'saveNew', folder:f, text:document.getElementById('editorText').value});
+  }
+  function saveEdit(){
+    post({action:'saveEdit', path:editingPath, content:document.getElementById('editorText').value});
+  }
+
+  function initNotes(d){
+    NOTES=d.notes||[];
+    FOLDERS=(d.folders && d.folders.length)?d.folders:['Misc'];
+    LAST=d.lastFolder||'';
+    applyTheme(d.theme||{});
+    listSel=0; document.getElementById('filter').value='';
+    renderList(); setView('list');
+  }
+
+  function backOrDiscard(){
+    if(view==='editor'){
+      if(dirty && !escArmed){ escArmed=true;
+        document.getElementById('editorHint').textContent='press esc again to discard'; return; }
+      document.getElementById('filter').value=''; renderList(); setView('list');
+    } else if(view==='folder'){
+      setView('editor');
+    }
+  }
+
+  document.getElementById('filter').addEventListener('input', ()=>{ listSel=0; renderList(); });
+  document.getElementById('folderFilter').addEventListener('input', ()=>{ folderSel=0; renderFolders(); });
+  document.getElementById('editorText').addEventListener('input', ()=>{ dirty=true; escArmed=false; });
+
+  document.addEventListener('keydown',(e)=>{
+    if(view==='list'){
+      if(e.key==='ArrowDown'){ e.preventDefault(); listSel=Math.min(listItems.length-1,listSel+1); renderList(); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); listSel=Math.max(0,listSel-1); renderList(); }
+      else if(e.key==='Enter'){ e.preventDefault(); chooseList(); }
+      else if(e.key==='Escape'){ e.preventDefault(); post({action:'cancel'}); }
+    } else if(view==='editor'){
+      if(e.key==='Escape'){ e.preventDefault(); backOrDiscard(); }
+      else if(e.metaKey && e.key==='Enter'){ e.preventDefault();
+        if(editingPath===null) showFolders(); else saveEdit(); }
+      else if(e.metaKey && (e.key==='s'||e.key==='S')){ e.preventDefault();
+        if(editingPath===null) showFolders(); else saveEdit(); }
+      else { escArmed=false; }
+    } else if(view==='folder'){
+      if(e.key==='ArrowDown'){ e.preventDefault(); folderSel=Math.min(folderItems.length-1,folderSel+1); renderFolders(); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); folderSel=Math.max(0,folderSel-1); renderFolders(); }
+      else if(e.key==='Enter'){ e.preventDefault(); saveNew(); }
+      else if(e.key==='Escape'){ e.preventDefault(); setView('editor'); }
+    }
+  });
+</script>
+</body>
+</html>
