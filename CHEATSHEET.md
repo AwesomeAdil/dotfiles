@@ -32,6 +32,7 @@ Source-of-truth (canonical): `docs/keymap.md` — or run `wmkeys` in the shell.
 | Wallpaper picker | ⌥W → ←↑↓→ browse (live preview) · ⏎ keep · Esc restore |
 | Workspace overview | ⌥↑ → ←↑↓→ move · 1–9/⏎/click jump · Esc close (⌥↑ again toggles) |
 | Doc reader (last Claude doc) | ⌥G → scroll · t sections · ⌘+/− size · Esc close |
+| Notes (Obsidian) | ⌥N → filter/↑↓ · ⏎ open · +New note → ⌘⏎ folder · ⌘S edit |
 | Terminal transparency | ⌥[ more opaque · ⌥] more transparent (live) |
 
 **Building nested layouts** (Amethyst's "Tall" equivalent): open 3 windows
@@ -118,6 +119,7 @@ Workspace switches send one clean resize event that TUIs handle fine.)
 | Swap colour palette | ⌥T overlay, or the `swap-palette` skill |
 | Change wallpaper | ⌥W overlay, or the `set-wallpaper` skill |
 | Read a Claude spec/plan | ⌥G (last doc), or `doc-overlay <file>` |
+| Jot/edit an Obsidian note | ⌥N overlay (capture, find, edit in place) |
 | Nudge terminal transparency | ⌥[ / ⌥] (live), or `set-opacity` |
 | Tweak random Pokémon banner | edit `zsh/welcome.zsh` |
 | Visualize Apple Music | `cava` (needs Multi-Output → BlackHole as system output) |

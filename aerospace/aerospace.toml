@@ -169,6 +169,10 @@ alt-w = 'exec-and-forget /Users/dillards/.local/bin/wallpaper-picker'
 # `doc-overlay <file>`; this re-summons the last one. See bin/doc-overlay.
 alt-g = 'exec-and-forget /Users/dillards/.local/bin/doc-overlay --last'
 
+# Notes overlay (alt-n) — themed Obsidian notes surface: recent-notes home
+# list + new-note capture (folder-routed) + edit-in-place. See bin/note-overlay.
+alt-n = 'exec-and-forget /Users/dillards/.local/bin/note-overlay'
+
 # Workspace overview overlay (alt-up) — themed 3x3 grid of all 9 workspaces,
 # each tile painted with the real app icons running there. Arrows move, 1-9 /
 # enter / click jump, esc closes; a second alt-up dismisses. The AeroSpace-aware

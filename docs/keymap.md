@@ -32,6 +32,7 @@ destructive actions.
 | Open wallpaper picker | `alt + w` | themed SwiftUI thumbnail grid; arrows browse with live desktop preview, `enter` keeps, `esc` restores. Images live in `~/Pictures/Wallpapers/<palette>/` |
 | Open workspace overview | `alt + up` | themed 3×3 grid of all 9 workspaces, each tile painted with its real app icons; arrows move, `1`–`9`/`enter`/click jump, `esc` closes, second `alt-up` dismisses. Replaces native Mission Control |
 | Open last doc (Claude reader) | `alt + g` | reopens the most recent spec/plan/explainer Claude wrote in the floating themed reader (`bin/doc-overlay`); `t` jumps sections, `⌘+/⌘-` resize, `esc` closes |
+| Notes overlay (Obsidian) | `alt + n` | themed notes surface (`bin/note-overlay`): home list of recent vault notes, `+ New note` to capture into a folder, or open a note to edit in place; `↑↓` move, `⏎` open/save, `esc` back/close |
 | Nudge terminal transparency | `alt + [` / `alt + ]` | Ghostty opacity −/+ 0.05, live (floors at 0.30) |
 
 ## Conflicts deliberately avoided
