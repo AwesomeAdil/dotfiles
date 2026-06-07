@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# note-overlay — a themed notes surface for the Obsidian vault (capture · find ·
+# edit). Mirrors bin/doc-overlay: the launch env (AeroSpace) is minimal, so fix
+# PATH, point at the vault + folder list + web assets, and pass the active
+# palette's colours to the compiled overlay via NOTE_* env. No args.
+set -euo pipefail
+
+export PATH="${PATH:+$PATH:}$HOME/.local/bin:/opt/homebrew/bin"
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+export VAULT="${VAULT:-$HOME/Documents/obsidian}"
+export STATE="${NOTE_OVERLAY_STATE:-$HOME/.local/state/note-overlay}"
+export NOTE_ASSETS="$DOTFILES/bin/note-overlay-web"
+export NOTE_FOLDERS_FILE="$DOTFILES/note-overlay/folders"
+
+# Theme from the active palette (fall back to the macchiato slug).
+slug="$(swap-palette --current 2>/dev/null || echo macchiato)"
+[ -n "$slug" ] || slug=macchiato
+if [ -f "$DOTFILES/palettes/$slug.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$DOTFILES/palettes/$slug.sh"
+fi
+strip() { printf '%s' "${1#0xff}"; }
+export NOTE_BG="$(strip "${BASE:-}")"
+export NOTE_PANEL="$(strip "${MANTLE:-}")"
+export NOTE_BORDER="$(strip "${SURFACE0:-}")"
+export NOTE_TEXT="$(strip "${TEXT:-}")"
+export NOTE_BODY="$(strip "${SUBTEXT0:-}")"
+export NOTE_ACCENT="$(strip "${MAUVE:-}")"
+export NOTE_SEL="$(strip "${SURFACE0:-}")"
+
+exec note-overlay-bin
