@@ -11,6 +11,7 @@ export VAULT="${VAULT:-$HOME/Documents/obsidian}"
 export STATE="${NOTE_OVERLAY_STATE:-$HOME/.local/state/note-overlay}"
 export NOTE_ASSETS="$DOTFILES/bin/note-overlay-web"
 export NOTE_FOLDERS_FILE="$DOTFILES/note-overlay/folders"
+export NOTE_EXCLUDE_FILE="$DOTFILES/note-overlay/exclude"
 
 # Theme from the active palette (fall back to the macchiato slug).
 slug="$(swap-palette --current 2>/dev/null || echo macchiato)"

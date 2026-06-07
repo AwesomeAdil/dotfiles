@@ -51,6 +51,8 @@ let vaultPath = env("VAULT",
 let vaultURL = URL(fileURLWithPath: vaultPath, isDirectory: true)
 let foldersFile = env("NOTE_FOLDERS_FILE",
   (NSHomeDirectory() as NSString).appendingPathComponent("dotfiles/note-overlay/folders"))
+let excludeFile = env("NOTE_EXCLUDE_FILE",
+  (NSHomeDirectory() as NSString).appendingPathComponent("dotfiles/note-overlay/exclude"))
 let stateDir = env("STATE",
   (NSHomeDirectory() as NSString).appendingPathComponent(".local/state/note-overlay"))
 let lastFolderFile = (stateDir as NSString).appendingPathComponent("last")
@@ -61,25 +63,40 @@ let templateURL = URL(fileURLWithPath: (assetsDir as NSString).appendingPathComp
 // ---- vault / folder / state IO -------------------------------------------
 let excludedDirs: Set<String> = [".obsidian", ".omc", ".trash", "attachments"]
 
+// User-configured folders to hide from the list (vault-relative paths, one per
+// line, # comments; trailing slash tolerated). e.g. "Reading Dashboard".
+func readExcludes() -> [String] {
+  guard let raw = try? String(contentsOfFile: excludeFile, encoding: .utf8) else { return [] }
+  return raw.split(separator: "\n", omittingEmptySubsequences: true)
+    .map { $0.trimmingCharacters(in: .whitespaces) }
+    .map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
+    .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+}
+
 func scanNotes() -> [[String: Any]] {
   let fm = FileManager.default
+  let excludes = readExcludes()
   var out: [[String: Any]] = []
   let keys: Set<URLResourceKey> = [.contentModificationDateKey, .isDirectoryKey]
   guard let en = fm.enumerator(at: vaultURL, includingPropertiesForKeys: Array(keys),
                                options: [], errorHandler: nil) else { return out }
   let base = vaultURL.path.hasSuffix("/") ? vaultURL.path : vaultURL.path + "/"
+  func relPath(_ url: URL) -> String {
+    let p = url.path
+    return p.hasPrefix(base) ? String(p.dropFirst(base.count)) : p
+  }
   for case let url as URL in en {
     let rv = try? url.resourceValues(forKeys: keys)
     let name = url.lastPathComponent
     if rv?.isDirectory == true {
-      if name.hasPrefix(".") || excludedDirs.contains(name) { en.skipDescendants() }
+      if name.hasPrefix(".") || excludedDirs.contains(name) { en.skipDescendants(); continue }
+      let r = relPath(url)
+      if excludes.contains(where: { r == $0 || r.hasPrefix($0 + "/") }) { en.skipDescendants() }
       continue
     }
     guard url.pathExtension.lowercased() == "md" else { continue }
     let mtime = rv?.contentModificationDate?.timeIntervalSince1970 ?? 0
-    var rel = url.path
-    if rel.hasPrefix(base) { rel = String(rel.dropFirst(base.count)) }
-    out.append(["path": rel,
+    out.append(["path": relPath(url),
                 "title": url.deletingPathExtension().lastPathComponent,
                 "mtime": Int(mtime * 1000)])
   }

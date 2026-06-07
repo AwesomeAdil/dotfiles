@@ -1,0 +1,5 @@
+# Folders hidden from the note-overlay recent/find list — one vault-relative
+# path per line. Notes inside still live in the vault and in Obsidian; they
+# just don't clutter the overlay's list. Nested paths and trailing slashes OK.
+# (System folders .obsidian, .omc, .trash, attachments are always excluded.)
+Reading Dashboard

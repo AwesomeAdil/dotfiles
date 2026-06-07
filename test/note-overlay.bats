@@ -19,6 +19,7 @@ printf 'NOTE_PANEL=%s\n' "$NOTE_PANEL"
 printf 'VAULT=%s\n' "$VAULT"
 printf 'NOTE_ASSETS=%s\n' "$NOTE_ASSETS"
 printf 'NOTE_FOLDERS_FILE=%s\n' "$NOTE_FOLDERS_FILE"
+printf 'NOTE_EXCLUDE_FILE=%s\n' "$NOTE_EXCLUDE_FILE"
 EOF
   cat > "$STUB/swap-palette" <<'EOF'
 #!/usr/bin/env bash
@@ -41,6 +42,7 @@ EOF
   [[ "$output" == *"NOTE_PANEL=1e2030"* ]]
   [[ "$output" == *"NOTE_ASSETS=$DOTFILES/bin/note-overlay-web"* ]]
   [[ "$output" == *"NOTE_FOLDERS_FILE=$DOTFILES/note-overlay/folders"* ]]
+  [[ "$output" == *"NOTE_EXCLUDE_FILE=$DOTFILES/note-overlay/exclude"* ]]
 }
 
 @test "wrapper defaults VAULT to the obsidian vault" {
