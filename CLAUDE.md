@@ -37,11 +37,18 @@ treat it as the source of truth for terminal personalization.
 - git:      no reload needed
 
 ## Showing me docs you write
-When you finish writing a spec, an implementation plan, or a standalone
-explainer I'll want to read, run `doc-overlay <file>` to pop it in the
-floating themed reader instead of leaving it buried in the terminal. ⌥G
-reopens the last one. This is the canonical copy of the trigger note; the
-same instruction lives in my global Claude instructions.
+**Default to this — I want to read in this format often, not just for big
+specs.** Whenever you write something I'll read — a spec, an implementation
+plan, an explainer, a design, even a substantial summary or findings writeup —
+run `doc-overlay <file>` to pop it in the floating themed reader instead of
+leaving it buried in the terminal. ⌥G reopens the last one.
+
+**Title the doc after the working directory** (lead the H1 with the repo/dir
+name, e.g. `# dotfiles — <topic>`). I run multiple Claude sessions at once, and
+the overlay's title is how I tell which project a doc belongs to.
+
+This is the canonical copy of the trigger note; the same instruction lives in my
+global Claude instructions.
 
 ## Active backlog
 See `BACKLOG.md`. Don't pull from backlog without user approval.
