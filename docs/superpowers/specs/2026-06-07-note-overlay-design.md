@@ -123,8 +123,9 @@ Borrows the window + WKWebView + control-channel scaffolding from
   level, centered, ~600pt wide, comfortable height). Focusable on open so
   typing/navigation is live immediately. Themed title strip + `✕`.
 - **Scan the vault** for notes: recurse `VAULT` for `*.md`, **excluding**
-  `.obsidian`, `.omc`, `.trash`, `attachments`, and any dotfolder;
-  collect `{path (vault-relative), title (filename sans .md), mtime}`;
+  `.obsidian`, `.omc`, `.trash`, `attachments`, any dotfolder, and any folder
+  listed in `note-overlay/exclude` (`NOTE_EXCLUDE_FILE`); collect
+  `{path (vault-relative), title (filename sans .md), mtime}`;
   sort by mtime desc. (FileManager enumeration, like the wallpaper
   picker's `scanItems`.)
 - Load `template.html` (`baseURL = NOTE_ASSETS`); once loaded call
@@ -194,6 +195,7 @@ Adding a specific project/book is a one-line edit (`Projects/Dotfiles`,
 | `bin/note-overlay.swift` | New window + WKWebView + vault scan + `control` channel + read/write. |
 | `bin/note-overlay-web/template.html` | New list + editor + folder views (reuses doc-overlay type scale). |
 | `note-overlay/folders` | New editable destination list (seeded). |
+| `note-overlay/exclude` | New editable list of folders to hide from the recent/find list (seeded with `Reading Dashboard`). |
 | `install.sh` | chmod + symlink `bin/note-overlay` + `swiftc` compile to `note-overlay-bin` (mirrors the `doc-overlay` block). |
 | `aerospace/aerospace.toml` | `alt-n` binding. |
 | `docs/keymap.md` | Document `alt-n` → note-overlay. |
@@ -267,8 +269,12 @@ Follow up with finance on the dbt model
 
 ## Find / recent list
 
-- Source: all `*.md` under `VAULT` except `.obsidian`, `.omc`, `.trash`,
-  `attachments`, and dotfolders. ~175 files today — a trivial scan.
+- Source: all `*.md` under `VAULT` except (a) the system folders `.obsidian`,
+  `.omc`, `.trash`, `attachments`, and dotfolders, and (b) any folder listed in
+  the editable `note-overlay/exclude` file (vault-relative paths, `#` comments;
+  seeded with `Reading Dashboard`, which holds ~169 of the vault's notes and
+  would otherwise flood the list — those notes stay in the vault/Obsidian, just
+  hidden here). ~175 files today — a trivial scan.
 - Default order: **recently modified first** (mtime desc).
 - Filter: fuzzy match on the **vault-relative path / filename** as you
   type (not contents).

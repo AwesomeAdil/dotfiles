@@ -149,14 +149,21 @@ honest macOS read. Don't pull without approval.
         so ```mermaid blocks render as flowcharts/graphs client-side. NOTE:
         not token-expensive — diagrams are just text Claude emits; the
         overlay renders them for free. 🟢 medium.
-      • **Personal notes → Obsidian** — the notes are USER-authored (jotting
-        your own important ideas), NOT Claude-generated. So this needs a
-        free-text INPUT surface, separate from the read-only reader (echoes
-        the launcher roadmap #4 "notes → Obsidian", which also needs free
-        text). Write/open in the vault via the `obsidian://` URI. Optional
-        nice-to-have: Claude *summarizes* notes you've jotted. 🟡 own design.
-        Handoff prompt ready: docs/next-sessions/04-obsidian-notes.md (this is
-        the chosen next thread — 2026-06-06).
+      • **Personal notes → Obsidian** — ✓ SHIPPED 2026-06-07 as
+        `bin/note-overlay` (⌥N). Grew during brainstorm from a capture box into
+        a unified themed notes surface: a home list of recent vault notes
+        (recently-modified first, fuzzy by name; noisy folders hidden via the
+        editable `note-overlay/exclude`, seeded with `Reading Dashboard`) +
+        `+ New note` capture (folder-routed via the editable
+        `note-overlay/folders`) + edit-in-place. Clones the doc-overlay shell
+        (themed WKWebView editor); direct filesystem write (no `obsidian://`,
+        no focus steal). Satisfies the launcher roadmap #4 "notes → Obsidian"
+        too (the launcher just needs a `CUSTOM` row when it's built).
+        Spec: docs/superpowers/specs/2026-06-07-note-overlay-design.md ·
+        Plan: docs/superpowers/plans/2026-06-07-note-overlay.md
+        Still-open follow-ons (each its own thread): doc-overlay
+        Obsidian-flavored rendering (callouts/Mermaid); Claude *summarizes*
+        jotted notes; in-overlay render preview / content search.
 
 ## Future skills
 - [ ] `add-alias` skill — drop a new alias into aliases.zsh and reload
