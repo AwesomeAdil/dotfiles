@@ -80,15 +80,15 @@ fire() { printf '%s' "$2" | "$SUT" "$1"; }
 rec() { jq -r "$2" "$SESS/$1.json"; }   # $1=sid $2=jq-filter
 
 @test "start creates a working record pinned to the focused workspace" {
-  fire start '{"session_id":"s1","cwd":"/Users/x/dev/opentug","hook_event_name":"SessionStart"}'
+  fire start '{"session_id":"s1","cwd":"/Users/x/dev/myproject","hook_event_name":"SessionStart"}'
   [ -f "$SESS/s1.json" ]
   [ "$(rec s1 '.status')" = "working" ]
   [ "$(rec s1 '.workspace')" = "7" ]
-  [ "$(rec s1 '.project')" = "opentug" ]
+  [ "$(rec s1 '.project')" = "myproject" ]
 }
 
 @test "PreToolUse stashes a would-prompt tool but does not change status" {
-  fire start  '{"session_id":"s1","cwd":"/Users/x/dev/opentug"}'
+  fire start  '{"session_id":"s1","cwd":"/Users/x/dev/myproject"}'
   fire pre     '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"git push origin main"}}'
   [ "$(rec s1 '.status')" = "working" ]
   [ "$(rec s1 '.stash.tool')" = "Bash" ]
@@ -102,7 +102,7 @@ rec() { jq -r "$2" "$SESS/$1.json"; }   # $1=sid $2=jq-filter
 }
 
 @test "Notification promotes the stash to pending and flips to needs-you" {
-  fire start  '{"session_id":"s1","cwd":"/Users/x/dev/opentug"}'
+  fire start  '{"session_id":"s1","cwd":"/Users/x/dev/myproject"}'
   fire pre     '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"rm -rf build"}}'
   fire notify  '{"session_id":"s1"}'
   [ "$(rec s1 '.status')" = "needs-you" ]
@@ -389,14 +389,14 @@ Run:
 ```bash
 chmod +x bin/claude-console
 S=~/.local/state/claude/sessions; mkdir -p "$S"
-jq -n '{session_id:"a",workspace:"7",project:"opentug",status:"needs-you",pending:{tool:"Bash",command:"git push origin main"},stash:null,updated:0}' > "$S/a.json"
+jq -n '{session_id:"a",workspace:"7",project:"myproject",status:"needs-you",pending:{tool:"Bash",command:"git push origin main"},stash:null,updated:0}' > "$S/a.json"
 jq -n '{session_id:"b",workspace:"3",project:"CORPS",status:"working",pending:null,stash:null,updated:0}' > "$S/b.json"
 ```
 
 - [ ] **Step 3: Run it and verify rendering + sort order**
 
 Run: `./bin/claude-console`
-Expected: an `fzf` list with the **needs-you** row (`● 7 opentug … git push origin main`) sorted above the working row. Press Esc to close (no jump). Pressing Enter on a row would run `aerospace workspace <N>` — try it if you like, then clean up:
+Expected: an `fzf` list with the **needs-you** row (`● 7 myproject … git push origin main`) sorted above the working row. Press Esc to close (no jump). Pressing Enter on a row would run `aerospace workspace <N>` — try it if you like, then clean up:
 ```bash
 rm -f ~/.local/state/claude/sessions/a.json ~/.local/state/claude/sessions/b.json
 ```

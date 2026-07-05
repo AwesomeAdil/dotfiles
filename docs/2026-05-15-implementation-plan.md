@@ -383,7 +383,7 @@ Create `~/dotfiles/zsh/functions.zsh` with this exact content:
 mkcd() { mkdir -p "$1" && cd "$1"; }
 
 # Claude Code profile switcher
-# personal = default config dir, work = ATDS/opentug config dir
+# personal = default config dir, work = employer config dir
 claude() { CLAUDE_CONFIG_DIR="$HOME/.claude-personal" command claude "$@"; }
 claude-work() { CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@"; }
 
@@ -740,7 +740,7 @@ Personal dotfiles for Adil's macOS setup. Sessions in this directory should
 treat it as the source of truth for terminal personalization.
 
 ## Who you're working with
-- Data analyst (dbt + Snowflake) at ATDS
+- Data analyst (dbt + Snowflake)
 - Neovim user (kickstart-based fork)
 - Wants aesthetic + modern, with safety
 - Preferences: Catppuccin Mocha, JetBrains Mono Nerd Font, transparent terminal

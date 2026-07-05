@@ -25,7 +25,7 @@ vimcmd_symbol = ' [❮](bold mauve) '
 
 # ─── Workspace (parent of outermost git repo) ────────────────────────────
 # Renders dimmed blue text BEFORE the directory when inside any git repo,
-# e.g. `opentug` when cwd is somewhere under ~/Documents/dev/opentug/ATDS.
+# e.g. `myproject` when cwd is somewhere under ~/Documents/dev/myworkspace/somerepo.
 # Walks up through submodule chains via --show-superproject-working-tree
 # so the deepest submodule still surfaces the top workspace name.
 # Outputs nothing when not in a repo or when the parent is $HOME / "/".

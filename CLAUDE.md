@@ -4,7 +4,7 @@ Personal dotfiles for Adil's macOS setup. Sessions in this directory should
 treat it as the source of truth for terminal personalization.
 
 ## Who you're working with
-- Data analyst (dbt + Snowflake) at ATDS
+- Data analyst (dbt + Snowflake)
 - Neovim user (kickstart-based fork)
 - Wants aesthetic + modern, with safety
 - Preferences: Catppuccin Macchiato, JetBrains Mono Nerd Font, transparent terminal

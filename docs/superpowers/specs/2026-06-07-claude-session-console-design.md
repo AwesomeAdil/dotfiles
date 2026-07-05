@@ -85,7 +85,7 @@ Code v2.1.x docs **and** matching your own `debug.log`:
 
 ```
 ~/.local/state/claude/sessions/<session_id>.json
-  { workspace: 7, project: "opentug", cwd: "...",
+  { workspace: 7, project: "myproject", cwd: "...",
     status: "working" | "needs-you" | "done",
     pending: { tool: "Bash", command: "git push origin main" },  # when needs-you
     updated: <epoch> }
@@ -110,7 +110,7 @@ is:
 - **Accurate "what it's blocked on", no false positives.** `PreToolUse` only
   *stashes* the command; the generic `Notification` (which fires only on a
   *real* prompt) is what flips the row to **needs-you** and pulls that command
-  into view. `session_id` ties them together → "Workspace 7 · opentug · waiting
+  into view. `session_id` ties them together → "Workspace 7 · myproject · waiting
   on `git push origin main`".
 - **The A→B seam is one function.** Phase A: the `PreToolUse` hook records and
   returns. Phase B: add a poll-loop to that *same hook* — wait for the console's
@@ -147,7 +147,7 @@ Both render the same rows:
 ```
   claude sessions            (alt-c)
   ──────────────────────────────────
-  ● 7  opentug        needs you
+  ● 7  myproject        needs you
        └ Bash: git push origin main
   ● 3  CORPS Report    needs you
        └ Write: report.sql
