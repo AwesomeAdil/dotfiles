@@ -2,6 +2,10 @@
 
 My macOS terminal setup, version-controlled.
 
+**Want to build your own rice off this?** Fork it and read
+[`docs/forking.md`](docs/forking.md) — what to change first, machine-specific
+gotchas, and how to pull my improvements later.
+
 ## What's in here
 - **Ghostty** terminal — Catppuccin Mocha, JetBrains Mono Nerd Font, transparent
 - **Zsh** modularized — env, PATH, plugins, aliases, functions, prompt in separate files
